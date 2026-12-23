@@ -2085,8 +2085,10 @@ body {
     gameOverTime = 0;
     scoreCountDisplay = 0;
     fanfarePlayed = false;
+    window.parent?.postMessage({ source: 'happybird-game', type: 'game_over', score }, '*');
     announce(`Game over. Score ${score}. Best ${bestScore}.`);
   }
+```[cite: 22]
 
   function togglePause() {
     if (state === HB.STATE.PLAYING) {
@@ -2266,10 +2268,11 @@ body {
         const p = pipes[i];
         p.x -= currentScrollSpeed * dt;
 
-        if (!p.scored && p.x + HB.PIPE_WIDTH / 2 < bird.x) {
+      if (!p.scored && p.x + HB.PIPE_WIDTH / 2 < bird.x) {
           p.scored = true;
           score++;
           scorePopTimer = 0.18;
+          window.parent?.postMessage({ source: 'happybird-game', type: 'score', score }, '*');
           Sound.playScore();
           spawnScoreSparkle(bird.x + 8, bird.y - 10);
 
