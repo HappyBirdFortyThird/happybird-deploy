@@ -278,6 +278,11 @@ body {
   HB.CEILING_Y = -12;
 
   HB.SCROLL_SPEED = 120;
+  HB.SPEED_STEP_EVERY = 10;
+  HB.SPEED_STEP_AMOUNT = 14;
+  HB.BOOSTER_FLAP_EQUIV = 20;
+  HB.BOOSTER_SPEED_X = HB.BOOSTER_FLAP_EQUIV * (HB.SPEED_STEP_AMOUNT / HB.SPEED_STEP_EVERY);
+  HB.MAX_SCROLL_SPEED = 290;
   HB.PIPE_WIDTH = 52;
   HB.PIPE_CAP_H = 26;
   HB.PIPE_GAP = 100;
@@ -1268,7 +1273,7 @@ body {
   applyBodyTheme();
 
   const bird = { x: Math.round(HB.WIDTH / 2), y: HB.BIRD_TITLE_Y, vy: 0, rot: 0, wingPhase: 0, flapBoostTimer: 0 };
-  let groundX = 0, pipes = [], pipeSpawnDist = 0, worldTime = 0, flashAlpha = 0, shakeTime = 0, shakeMag = 0;
+  let groundX = 0, pipes = [], boosters = [], boosterSpeedX = 0, pipeSpawnDist = 0, worldTime = 0, flashAlpha = 0, shakeTime = 0, shakeMag = 0;
   let dieSoundTimer = -1, deathSettleTimer = 0, gameOverTime = 0, scoreCountDisplay = 0, fanfarePlayed = false, scorePopTimer = 0;
   let activePressBtn = null;
   let lastCardHighscore = 0;
@@ -1284,8 +1289,8 @@ body {
 
   function getCurrentScrollSpeed() {
     if (state !== HB.STATE.PLAYING) return HB.SCROLL_SPEED;
-    const factor = 1 + Math.min(0.85, score * 0.008);
-    return HB.SCROLL_SPEED * factor;
+    const stepSpeed = Math.floor(score / HB.SPEED_STEP_EVERY) * HB.SPEED_STEP_AMOUNT;
+    return Math.min(HB.MAX_SCROLL_SPEED, HB.SCROLL_SPEED + stepSpeed + boosterSpeedX);
   }
 
   function getActiveStateStage() {
@@ -1457,13 +1462,24 @@ body {
     return { x: ((clientX - rect.left) / rect.width) * HB.WIDTH, y: ((clientY - rect.top) / rect.height) * HB.HEIGHT };
   }
   function pointInRect(px, py, r) { return px >= r.x && px <= r.x + r.w && py >= r.y && py <= r.y + r.h; }
-  function spawnPipe(xPos) { pipes.push({ x: xPos, gapTopY: Math.round(HB.PIPE_MIN_GAP_Y + Math.random() * (HB.PIPE_MAX_GAP_Y - HB.PIPE_MIN_GAP_Y)), scored: false }); }
+  function spawnPipe(xPos) {
+    const gapTopY = Math.round(HB.PIPE_MIN_GAP_Y + Math.random() * (HB.PIPE_MAX_GAP_Y - HB.PIPE_MIN_GAP_Y));
+    pipes.push({ x: xPos, gapTopY, scored: false });
+    if (pipes.length > 2 && Math.random() < 0.08) {
+      boosters.push({
+        x: xPos + HB.PIPE_SPACING * 0.5,
+        baseY: gapTopY + HB.PIPE_GAP * 0.5 + (Math.random() - 0.5) * 32,
+        phase: Math.random() * Math.PI * 2,
+        collected: false
+      });
+    }
+  }
 
-  function goToTitle() { state = HB.STATE.TITLE; pipes = []; score = 0; bird.x = Math.round(HB.WIDTH / 2); bird.y = HB.BIRD_TITLE_Y; bird.vy = 0; bird.rot = 0; }
+  function goToTitle() { state = HB.STATE.TITLE; pipes = []; boosters = []; boosterSpeedX = 0; score = 0; bird.x = Math.round(HB.WIDTH / 2); bird.y = HB.BIRD_TITLE_Y; bird.vy = 0; bird.rot = 0; }
   function startReady() {
     Sound.init(); if (musicOn) Sound.startMusic();
     state = HB.STATE.READY; score = 0; isNewBest = false; fanfarePlayed = false; scoreCountDisplay = 0;
-    pipes = []; pipeSpawnDist = 0; bird.x = HB.BIRD_X; bird.y = HB.BIRD_START_Y; bird.vy = 0; bird.rot = 0;
+    pipes = []; boosters = []; boosterSpeedX = 0; pipeSpawnDist = 0; bird.x = HB.BIRD_X; bird.y = HB.BIRD_START_Y; bird.vy = 0; bird.rot = 0;
   }
 
   function triggerFlap() {
@@ -1496,6 +1512,17 @@ body {
   function checkCollisions() {
     const halfW = HB.HITBOX_W / 2, halfH = HB.HITBOX_H / 2;
     if (bird.y + halfH >= HB.GROUND_Y) { triggerDeath(true); return; }
+    for (let i = boosters.length - 1; i >= 0; i--) {
+      const b = boosters[i];
+      const by = b.baseY + Math.sin(worldTime * 5 + b.phase) * 9;
+      if (!b.collected && Math.hypot(bird.x - b.x, bird.y - by) < 18) {
+        b.collected = true;
+        boosterSpeedX = Math.min(HB.MAX_SCROLL_SPEED - HB.SCROLL_SPEED, boosterSpeedX + HB.BOOSTER_SPEED_X);
+        scorePopTimer = 0.25;
+        Sound.playFanfare();
+        boosters.splice(i, 1);
+      }
+    }
     for (let i = 0; i < pipes.length; i++) {
       const p = pipes[i];
       if (bird.x + halfW > p.x && bird.x - halfW < p.x + HB.PIPE_WIDTH) {
@@ -1537,6 +1564,10 @@ body {
       bird.rot += (targetRot - bird.rot) * Math.min(1, (targetRot === HB.ROT_UP ? HB.ROT_UP_SPEED : HB.ROT_DOWN_SPEED) * dt);
       bird.wingPhase += dt * 14;
 
+      for (let i = boosters.length - 1; i >= 0; i--) {
+        boosters[i].x -= curSpeed * dt;
+        if (boosters[i].x < -20) boosters.splice(i, 1);
+      }
       for (let i = pipes.length - 1; i >= 0; i--) {
         const p = pipes[i];
         p.x -= curSpeed * dt;
@@ -1580,6 +1611,18 @@ body {
     ctx.drawImage(Sprites.birds[skin.id][idx], -26, -25); ctx.restore();
   }
 
+  function drawBoosters() {
+    for (let i = 0; i < boosters.length; i++) {
+      const b = boosters[i];
+      const bx = Math.round(b.x);
+      const by = Math.round(b.baseY + Math.sin(worldTime * 5 + b.phase) * 9);
+      ctx.fillStyle = '#241612'; ctx.beginPath(); ctx.arc(bx, by, 9, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ffe478'; ctx.beginPath(); ctx.arc(bx, by, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ff5964'; ctx.fillRect(bx - 2, by - 4, 4, 8);
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(bx - 4, by - 2, 8, 4);
+    }
+  }
+
   // Single-line HAPPY BIRD header preserved
   function drawTitleLogo() {
     const bob = Math.round(Math.sin(worldTime * 3.1) * 3);
@@ -1609,6 +1652,7 @@ body {
       ctx.drawImage(Sprites.pipeTop, Math.round(p.x), Math.round(p.gapTopY - pipeH));
       ctx.drawImage(Sprites.pipeBottom, Math.round(p.x), Math.round(p.gapTopY + HB.PIPE_GAP));
     }
+    drawBoosters();
 
     ctx.fillStyle = '#ffffff';
     for (let i = 0; i < snowflakes.length; i++) { const f = snowflakes[i]; ctx.fillRect(Math.round(f.x), Math.round(f.y), f.size, f.size); }
