@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Happy Bird" />
+  <title>Happy Bird</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
+    body, html { width: 100%; height: 100%; background: #0f172a; color: #fff; overflow: hidden; }
+    #paywall { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; padding: 24px; text-align: center; }
+    h1 { font-size: 2.2rem; margin-bottom: 8px; }
+    p { color: #cbd5e1; margin-bottom: 24px; max-width: 320px; line-height: 1.4; }
+    .btn { background: #22c55e; color: #052e16; font-weight: 800; font-size: 1.1rem; padding: 16px 28px; border-radius: 14px; text-decoration: none; display: inline-block; width: 100%; max-width: 300px; margin-bottom: 16px; border: none; cursor: pointer; }
+    .code-box { display: flex; gap: 8px; width: 100%; max-width: 300px; margin-top: 8px; }
+    input { flex: 1; padding: 12px; border-radius: 10px; border: 1px solid #334155; background: #1e293b; color: #fff; text-align: center; font-weight: 700; text-transform: uppercase; }
+    .btn-secondary { background: #334155; color: #fff; font-weight: 700; padding: 12px 16px; border-radius: 10px; border: none; cursor: pointer; }
+    #status { color: #f87171; font-size: 0.9rem; margin-top: 10px; min-height: 20px; }
+    #game-frame { display: none; width: 100%; height: 100%; border: none; }
+    #code-banner { display: none; position: fixed; top: 10px; left: 50%; transform: translateX(-50%); background: rgba(15,23,42,0.9); border: 1px solid #22c55e; padding: 8px 14px; border-radius: 999px; font-size: 0.85rem; z-index: 9999; white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <div id="code-banner"></div>
+
+  <div id="paywall">
+    <h1>🎄 Happy Bird</h1>
+    <p>Instant play in Safari. Save to your iPhone Home Screen forever—no App Store needed.</p>
+    <a id="buy-btn" class="btn" href="https://buy.stripe.com/14AfZha5gb6F31hgEY93y01">Unlock Full Game — $0.99</a>
+    <div style="font-size: 0.85rem; color: #94a3b8; margin-top: 12px;">Already bought? Enter your backup code:</div>
+    <div class="code-box">
+      <input id="code-input" type="text" placeholder="HB-XXXX" maxlength="7" />
+      <button class="btn-secondary" onclick="redeemCode()">Unlock</button>
+    </div>
+    <div id="status"></div>
+  </div>
+
+  <iframe id="game-frame" src=""></iframe>
+
+  <script>
+    const STORAGE_KEY = "happybird_unlocked_code";
+
+    function unlockGame(code, showBanner) {
+      localStorage.setItem(STORAGE_KEY, code);
+      document.getElementById("paywall").style.display = "none";
+      const frame = document.getElementById("game-frame");
+      frame.src = "/game.html";
+      frame.style.display = "block";
+
+      if (showBanner) {
+        const banner = document.getElementById("code-banner");
+        banner.innerText = `Unlocked! Backup Code: ${code} (Tap Share → Add to Home Screen)`;
+        banner.style.display = "block";
+        setTimeout(() => { banner.style.display = "none"; }, 12000);
+      }
+    }
+
+    async function init() {
+      const savedCode = localStorage.getItem(STORAGE_KEY);
+      if (savedCode) {
+        unlockGame(savedCode, false);
+        return;
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const sessionId = params.get("session_id");
+      if (sessionId) {
+        document.getElementById("status").style.color = "#4ade80";
+        document.getElementById("status").innerText = "Verifying Apple Pay...";
+        const res = await fetch(`/verify?session_id=${encodeURIComponent(sessionId)}`);
+        const data = await res.json();
+        if (data.valid) {
+          window.history.replaceState({}, document.title, "/");
+          unlockGame(data.code, true);
+        } else {
+          document.getElementById("status").style.color = "#f87171";
+          document.getElementById("status").innerText = data.error || "Verification failed.";
+        }
+      }
+    }
+
+    async function redeemCode() {
+      const code = document.getElementById("code-input").value;
+      const status = document.getElementById("status");
+      status.style.color = "#cbd5e1";
+      status.innerText = "Checking code...";
+
+      const res = await fetch("/redeem", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code })
+      });
+      const data = await res.json();
+      if (data.valid) {
+        unlockGame(data.code, true);
+      } else {
+        status.style.color = "#f87171";
+        status.innerText = data.error || "Invalid code.";
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>

@@ -1,0 +1,2998 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f1f38" />
+  <meta name="description" content="Happy Bird — a faithful Christmas replica of Flappy Bird with exact classic physics for mobile and desktop." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Happy Bird" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Happy Bird — Christmas Edition</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23183254'/%3E%3Crect x='7' y='13' width='16' height='11' rx='4' fill='%23ffd84d' stroke='%23231815' stroke-width='2'/%3E%3Crect x='21' y='17' width='6' height='4' rx='1' fill='%23ff7b29' stroke='%23231815' stroke-width='1.5'/%3E%3Ccircle cx='18' cy='16' r='2.5' fill='%23fff' stroke='%23231815' stroke-width='1'/%3E%3Ccircle cx='19' cy='16' r='1' fill='%23231815'/%3E%3Cpath d='M8 13 L15 5 L22 13 Z' fill='%23d92638' stroke='%23231815' stroke-width='1.5'/%3E%3Crect x='7' y='12' width='16' height='3' rx='1.5' fill='%23fff'/%3E%3Ccircle cx='15' cy='4.5' r='2.2' fill='%23fff'/%3E%3C/svg%3E" />
+  <style>
+/* Happy Bird — Cozy Full-Viewport Responsive Styles (Mobile + Desktop) */
+
+:root {
+  --bg-top: #0b182d;
+  --bg-mid: #163056;
+  --bg-bottom: #26486e;
+  --frame-glow: rgba(255, 224, 150, 0.16);
+  --frame-border: rgba(255, 255, 255, 0.18);
+  --hint-color: rgba(235, 244, 255, 0.72);
+}
+
+body.theme-day {
+  --bg-top: #2c6d99;
+  --bg-mid: #4e9bc7;
+  --bg-bottom: #8ec9df;
+  --frame-glow: rgba(255, 255, 255, 0.35);
+  --frame-border: rgba(255, 255, 255, 0.45);
+  --hint-color: rgba(255, 255, 255, 0.92);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 58%, var(--bg-bottom) 100%);
+  color: #fff;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  overscroll-behavior: none;
+  transition: background 0.45s ease;
+}
+
+/* Soft ambient winter backdrop for desktop sidebars */
+#snow-backdrop {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(2px 2px at 12% 18%, rgba(255, 255, 255, 0.55) 50%, transparent 51%),
+    radial-gradient(2px 2px at 28% 72%, rgba(255, 255, 255, 0.4) 50%, transparent 51%),
+    radial-gradient(3px 3px at 78% 24%, rgba(255, 255, 255, 0.45) 50%, transparent 51%),
+    radial-gradient(2px 2px at 88% 64%, rgba(255, 255, 255, 0.5) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 6% 52%, rgba(255, 255, 255, 0.35) 50%, transparent 51%),
+    radial-gradient(2px 2px at 94% 40%, rgba(255, 255, 255, 0.35) 50%, transparent 51%),
+    radial-gradient(circle at 50% 50%, var(--frame-glow) 0%, transparent 62%);
+}
+
+#app {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding:
+    env(safe-area-inset-top, 0px)
+    env(safe-area-inset-right, 0px)
+    env(safe-area-inset-bottom, 0px)
+    env(safe-area-inset-left, 0px);
+}
+
+#game-shell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+#game-canvas {
+  display: block;
+  touch-action: none;
+  cursor: pointer;
+  image-rendering: -moz-crisp-edges;
+  image-rendering: -webkit-crisp-edges;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  border-radius: 0;
+  background: #142847;
+}
+
+/* Desktop framing: crisp rounded cabinet card with subtle warm holiday glow */
+@media (min-width: 540px) and (min-height: 580px) {
+  #game-shell {
+    padding: 12px 12px 32px;
+  }
+
+  #game-canvas {
+    border-radius: 14px;
+    border: 2px solid var(--frame-border);
+    box-shadow:
+      0 22px 60px rgba(0, 0, 0, 0.45),
+      0 0 0 1px rgba(0, 0, 0, 0.35),
+      0 0 42px var(--frame-glow);
+  }
+}
+
+#desktop-hint {
+  position: fixed;
+  bottom: max(8px, env(safe-area-inset-bottom, 8px));
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--hint-color);
+  white-space: nowrap;
+  pointer-events: none;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+
+#desktop-hint kbd {
+  display: inline-block;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  color: #fff;
+}
+
+@media (max-width: 539px), (hover: none) and (pointer: coarse) {
+  #desktop-hint {
+    display: none;
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+  </style>
+</head>
+<body>
+  <div id="snow-backdrop" aria-hidden="true"></div>
+  <main id="app" role="application" aria-label="Happy Bird game">
+    <div id="game-shell">
+      <canvas id="game-canvas" width="288" height="512" aria-label="Happy Bird playfield. Press Space, Up Arrow, or tap to flap."></canvas>
+    </div>
+    <div id="sr-status" class="sr-only" aria-live="polite"></div>
+    <p id="desktop-hint" aria-hidden="true">
+      <kbd>Space</kbd> / <kbd>↑</kbd> / Click to Flap · <kbd>P</kbd> Pause · <kbd>M</kbd> Mute
+    </p>
+  </main>
+
+  <script>
+/* === constants.js === */
+/* Happy Bird — Exact Classic Flappy Bird Constants & Christmas Config */
+(function (global) {
+  'use strict';
+
+  const HB = {};
+
+  // Logical coordinate system (exact original Flappy Bird 1x resolution)
+  HB.WIDTH = 288;
+  HB.HEIGHT = 512;
+  HB.GROUND_Y = 400; // Ground occupies y = 400..512 (height 112px)
+  HB.GROUND_HEIGHT = 112;
+  HB.GROUND_TILE_W = 24;
+
+  // Fixed-timestep physics rate (60 Hz exact)
+  HB.FIXED_DT = 1 / 60;
+  HB.MAX_FRAME_DT = 0.05; // Prevent spiral of death on tab switches
+
+  // Exact classic Flappy Bird physics constants:
+  // - Single flap apex height = 312^2 / (2 * 1080) ≈ 45.07 px (~1.88x bird height)
+  // - Time to apex ≈ 0.289 s (~17.3 frames at 60 Hz)
+  // - Full flap arc distance ≈ 69 px at 120 px/s
+  HB.GRAVITY = 1080;         // px/s² downward (0.30 px/tick² at 60 Hz)
+  HB.FLAP_VELOCITY = -312;   // px/s hard override on tap (-5.2 px/tick at 60 Hz)
+  HB.MAX_FALL_VEL = 420;     // px/s terminal dive velocity (+7.0 px/tick at 60 Hz)
+  HB.CEILING_Y = -12;        // Classic soft ceiling clamp so bird can't fly over pipes
+
+  // World scrolling & pipes (exact original rhythm)
+  HB.SCROLL_SPEED = 120;     // px/s (exact 2.0 px/tick at 60 Hz)
+  HB.PIPE_WIDTH = 52;        // Exact original pipe sprite width
+  HB.PIPE_CAP_H = 26;        // Exact original beveled pipe lip height
+  HB.PIPE_GAP = 100;         // Exact original vertical gap opening
+  HB.PIPE_SPACING = 160;     // Horizontal center-to-center pitch (~1.33s per pipe)
+  HB.PIPE_FIRST_X = HB.WIDTH + 96; // First pipe lead-in after leaving READY state
+  HB.PIPE_MIN_GAP_Y = 54;    // Highest allowed top of gap
+  HB.PIPE_MAX_GAP_Y = 246;   // Lowest allowed top of gap (bottom <= 346, leaving 54px pipe)
+
+  // Bird layout & forgiving classic hitbox (Santa hat is purely decorative)
+  HB.BIRD_X = 82;            // Center X (~28.5% across screen)
+  HB.BIRD_START_Y = 212;     // Ready screen center Y
+  HB.BIRD_TITLE_Y = 216;     // Title screen hover center Y (clear of logo & hat)
+  HB.BIRD_SPRITE_W = 34;     // Classic 34x24 body sprite dimensions
+  HB.BIRD_SPRITE_H = 24;
+  HB.HITBOX_W = 24;          // Inset AABB (matches original forgiving collision box)
+  HB.HITBOX_H = 18;
+
+  // Rotation curve (classic crisp nose-up snap, steep nose-down dive)
+  HB.ROT_UP = -0.436332;     // -25 deg
+  HB.ROT_DOWN = Math.PI / 2; // +90 deg
+  HB.ROT_UP_SPEED = 14.0;    // rad/s snap upward
+  HB.ROT_DOWN_SPEED = 5.4;   // rad/s dive downward
+  HB.ROT_FALL_THRESHOLD = 165; // vy threshold where bird begins pitching nose-down
+
+  // Game states
+  HB.STATE = {
+    TITLE: 'TITLE',
+    READY: 'READY',
+    PLAYING: 'PLAYING',
+    PAUSED: 'PAUSED',
+    DYING: 'DYING',
+    GAME_OVER: 'GAME_OVER'
+  };
+
+  // Classic medal thresholds
+  HB.MEDALS = [
+    { min: 40, id: 'platinum', label: 'PLATINUM' },
+    { min: 30, id: 'gold', label: 'GOLD' },
+    { min: 20, id: 'silver', label: 'SILVER' },
+    { min: 10, id: 'bronze', label: 'BRONZE' }
+  ];
+
+  // Festive bird skins (all share exact identical sprite geometry & hitbox!)
+  HB.SKINS = [
+    {
+      id: 'gold',
+      name: 'SUNBEAM',
+      bodyLight: '#ffe97a',
+      bodyMain: '#f9c735',
+      bodyShade: '#d98f16',
+      belly: '#fff6cc',
+      wingLight: '#fff3a8',
+      wingMain: '#f5b92b',
+      wingShade: '#c97e12',
+      cheek: '#f46d6d',
+      beakTop: '#ff962e',
+      beakBot: '#df5518',
+      scarfMain: '#d92638',
+      scarfStripe: '#ffffff',
+      hatMain: '#d92638',
+      hatShade: '#a41625',
+      hatTrim: '#ffffff'
+    },
+    {
+      id: 'cardinal',
+      name: 'ROBIN',
+      bodyLight: '#f25757',
+      bodyMain: '#d62839',
+      bodyShade: '#941724',
+      belly: '#fdebd0',
+      wingLight: '#f77878',
+      wingMain: '#be1f31',
+      wingShade: '#7d121f',
+      cheek: '#ff9aa2',
+      beakTop: '#ffb703',
+      beakBot: '#e86f00',
+      scarfMain: '#1f8a52',
+      scarfStripe: '#ffd166',
+      hatMain: '#1f8a52',
+      hatShade: '#145e37',
+      hatTrim: '#ffffff'
+    },
+    {
+      id: 'frost',
+      name: 'FROSTY',
+      bodyLight: '#a6f0f0',
+      bodyMain: '#52c7d9',
+      bodyShade: '#2889a3',
+      belly: '#f0fcff',
+      wingLight: '#ccf7f7',
+      wingMain: '#42b3c7',
+      wingShade: '#1e6e85',
+      cheek: '#ff8da1',
+      beakTop: '#ff962e',
+      beakBot: '#e0531f',
+      scarfMain: '#d92638',
+      scarfStripe: '#ffdf70',
+      hatMain: '#c91f37',
+      hatShade: '#8c1223',
+      hatTrim: '#f2fbff'
+    }
+  ];
+
+  // Storage keys
+  HB.STORAGE = {
+    BEST: 'happy_bird_best_v1',
+    SFX: 'happy_bird_sfx_v1',
+    MUSIC: 'happy_bird_music_v1',
+    THEME: 'happy_bird_theme_v1',
+    SKIN: 'happy_bird_skin_v1'
+  };
+
+  // Interactive button rectangles in logical 288x512 space
+  HB.UI = {
+    // Title screen buttons
+    TITLE_PLAY: { x: 86, y: 312, w: 116, h: 48 },
+    // Game over panel & buttons
+    CARD: { x: 31, y: 148, w: 226, h: 126 },
+    OVER_PLAY: { x: 86, y: 306, w: 116, h: 48 },
+    // Top corner compact pixel icons
+    BTN_PAUSE: { x: 10, y: 10, w: 26, h: 26 },
+    BTN_SFX: { x: 252, y: 10, w: 26, h: 26 },
+    BTN_MUSIC: { x: 220, y: 10, w: 26, h: 26 },
+    BTN_THEME: { x: 10, y: 10, w: 26, h: 26 },
+    BTN_SKIN: { x: 42, y: 10, w: 26, h: 26 },
+    // Pause overlay buttons
+    PAUSE_RESUME: { x: 86, y: 234, w: 116, h: 44 },
+    PAUSE_QUIT: { x: 100, y: 290, w: 88, h: 34 }
+  };
+
+  global.HB = HB;
+})(window);
+
+
+/* === font.js === */
+/* Happy Bird — Crisp Offline Pixel Bitmap Font Renderer */
+(function (global) {
+  'use strict';
+
+  // Compact crisp 5x7 uppercase + digit + symbol pixel font
+  const GLYPHS_5X7 = {
+    '0': ['01110', '10001', '10011', '10101', '11001', '10001', '01110'],
+    '1': ['00100', '01100', '00100', '00100', '00100', '00100', '01110'],
+    '2': ['01110', '10001', '00001', '00110', '01000', '10000', '11111'],
+    '3': ['11110', '00001', '00001', '01110', '00001', '00001', '11110'],
+    '4': ['00010', '00110', '01010', '10010', '11111', '00010', '00010'],
+    '5': ['11111', '10000', '10000', '11110', '00001', '00001', '11110'],
+    '6': ['01110', '10000', '10000', '11110', '10001', '10001', '01110'],
+    '7': ['11111', '00001', '00010', '00100', '01000', '01000', '01000'],
+    '8': ['01110', '10001', '10001', '01110', '10001', '10001', '01110'],
+    '9': ['01110', '10001', '10001', '01111', '00001', '00001', '01110'],
+    'A': ['01110', '10001', '10001', '11111', '10001', '10001', '10001'],
+    'B': ['11110', '10001', '10001', '11110', '10001', '10001', '11110'],
+    'C': ['01111', '10000', '10000', '10000', '10000', '10000', '01111'],
+    'D': ['11110', '10001', '10001', '10001', '10001', '10001', '11110'],
+    'E': ['11111', '10000', '10000', '11110', '10000', '10000', '11111'],
+    'F': ['11111', '10000', '10000', '11110', '10000', '10000', '10000'],
+    'G': ['01111', '10000', '10000', '10111', '10001', '10001', '01110'],
+    'H': ['10001', '10001', '10001', '11111', '10001', '10001', '10001'],
+    'I': ['01110', '00100', '00100', '00100', '00100', '00100', '01110'],
+    'J': ['00111', '00010', '00010', '00010', '10010', '10010', '01100'],
+    'K': ['10001', '10010', '10100', '11000', '10100', '10010', '10001'],
+    'L': ['10000', '10000', '10000', '10000', '10000', '10000', '11111'],
+    'M': ['10001', '11011', '10101', '10101', '10001', '10001', '10001'],
+    'N': ['10001', '11001', '10101', '10011', '10001', '10001', '10001'],
+    'O': ['01110', '10001', '10001', '10001', '10001', '10001', '01110'],
+    'P': ['11110', '10001', '10001', '11110', '10000', '10000', '10000'],
+    'Q': ['01110', '10001', '10001', '10001', '10101', '10010', '01101'],
+    'R': ['11110', '10001', '10001', '11110', '10100', '10010', '10001'],
+    'S': ['01111', '10000', '10000', '01110', '00001', '00001', '11110'],
+    'T': ['11111', '00100', '00100', '00100', '00100', '00100', '00100'],
+    'U': ['10001', '10001', '10001', '10001', '10001', '10001', '01110'],
+    'V': ['10001', '10001', '10001', '10001', '10001', '01010', '00100'],
+    'W': ['10001', '10001', '10001', '10101', '10101', '11011', '10001'],
+    'X': ['10001', '10001', '01010', '00100', '01010', '10001', '10001'],
+    'Y': ['10001', '10001', '01010', '00100', '00100', '00100', '00100'],
+    'Z': ['11111', '00001', '00010', '00100', '01000', '10000', '11111'],
+    '!': ['00100', '00100', '00100', '00100', '00100', '00000', '00100'],
+    '?': ['01110', '10001', '00001', '00110', '00100', '00000', '00100'],
+    '.': ['00000', '00000', '00000', '00000', '00000', '01100', '01100'],
+    ',': ['00000', '00000', '00000', '00000', '00100', '00100', '01000'],
+    ':': ['00000', '00100', '00100', '00000', '00100', '00100', '00000'],
+    '-': ['00000', '00000', '00000', '11111', '00000', '00000', '00000'],
+    '+': ['00000', '00100', '00100', '11111', '00100', '00100', '00000'],
+    '/': ['00001', '00010', '00010', '00100', '01000', '01000', '10000'],
+    '&': ['01100', '10010', '10100', '01000', '10101', '10010', '01101'],
+    '*': ['00000', '10101', '01110', '11111', '01110', '10101', '00000'],
+    ' ': ['00000', '00000', '00000', '00000', '00000', '00000', '00000']
+  };
+
+  // Chunky iconic Flappy Bird-style score digits (7x9) with crisp proportions
+  const BIG_DIGITS = {
+    '0': [
+      '0011100',
+      '0111110',
+      '1100011',
+      '1100011',
+      '1100011',
+      '1100011',
+      '1100011',
+      '0111110',
+      '0011100'
+    ],
+    '1': [
+      '0011100',
+      '0111100',
+      '0001100',
+      '0001100',
+      '0001100',
+      '0001100',
+      '0001100',
+      '0001100',
+      '0001100'
+    ],
+    '2': [
+      '0111110',
+      '1100011',
+      '0000011',
+      '0000110',
+      '0011100',
+      '0110000',
+      '1100000',
+      '1111111',
+      '1111111'
+    ],
+    '3': [
+      '0111110',
+      '1100011',
+      '0000011',
+      '0011110',
+      '0011110',
+      '0000011',
+      '0000011',
+      '1100011',
+      '0111110'
+    ],
+    '4': [
+      '0000110',
+      '0001110',
+      '0011110',
+      '0110110',
+      '1100110',
+      '1111111',
+      '1111111',
+      '0000110',
+      '0000110'
+    ],
+    '5': [
+      '1111111',
+      '1111111',
+      '1100000',
+      '1111110',
+      '0000011',
+      '0000011',
+      '0000011',
+      '1100011',
+      '0111110'
+    ],
+    '6': [
+      '0011110',
+      '0110000',
+      '1100000',
+      '1111110',
+      '1100011',
+      '1100011',
+      '1100011',
+      '1100011',
+      '0111110'
+    ],
+    '7': [
+      '1111111',
+      '1111111',
+      '0000011',
+      '0000110',
+      '0001100',
+      '0011000',
+      '0011000',
+      '0011000',
+      '0011000'
+    ],
+    '8': [
+      '0111110',
+      '1100011',
+      '1100011',
+      '0111110',
+      '1100011',
+      '1100011',
+      '1100011',
+      '1100011',
+      '0111110'
+    ],
+    '9': [
+      '0111110',
+      '1100011',
+      '1100011',
+      '1100011',
+      '0111111',
+      '0000011',
+      '0000011',
+      '0001100',
+      '0111000'
+    ]
+  };
+
+  function measureText(text, scale, spacing) {
+    const s = scale || 1;
+    const sp = spacing === undefined ? 1 : spacing;
+    if (!text) return 0;
+    return text.length * 5 * s + (text.length - 1) * sp * s;
+  }
+
+  function drawText(ctx, text, x, y, opts) {
+    const options = opts || {};
+    const upper = String(text).toUpperCase();
+    const scale = options.scale || 1;
+    const spacing = options.spacing === undefined ? 1 : options.spacing;
+    const fill = options.fill || '#ffffff';
+    const outline = options.outline || null;
+    const outlineSize = options.outlineSize || scale;
+    const shadow = options.shadow || null;
+    const shadowOffset = options.shadowOffset || scale;
+    const align = options.align || 'left';
+    const gradientTop = options.gradientTop || null;
+    const gradientBottom = options.gradientBottom || null;
+
+    const totalW = measureText(upper, scale, spacing);
+    let startX = x;
+    if (align === 'center') startX = Math.round(x - totalW / 2);
+    else if (align === 'right') startX = Math.round(x - totalW);
+    else startX = Math.round(x);
+    const startY = Math.round(y);
+
+    const drawPass = (dx, dy, color) => {
+      ctx.fillStyle = color;
+      let cx = startX + dx;
+      for (let i = 0; i < upper.length; i++) {
+        const ch = upper[i];
+        const glyph = GLYPHS_5X7[ch] || GLYPHS_5X7[' '];
+        for (let r = 0; r < glyph.length; r++) {
+          const row = glyph[r];
+          for (let c = 0; c < row.length; c++) {
+            if (row[c] === '1') {
+              ctx.fillRect(cx + c * scale, startY + dy + r * scale, scale, scale);
+            }
+          }
+        }
+        cx += (5 + spacing) * scale;
+      }
+    };
+
+    if (shadow) {
+      drawPass(0, shadowOffset + (outline ? outlineSize : 0), shadow);
+    }
+
+    if (outline) {
+      const o = outlineSize;
+      drawPass(-o, 0, outline);
+      drawPass(o, 0, outline);
+      drawPass(0, -o, outline);
+      drawPass(0, o, outline);
+      drawPass(-o, -o, outline);
+      drawPass(o, -o, outline);
+      drawPass(-o, o, outline);
+      drawPass(o, o, outline);
+    }
+
+    if (gradientTop && gradientBottom) {
+      const grad = ctx.createLinearGradient(0, startY, 0, startY + 7 * scale);
+      grad.addColorStop(0, gradientTop);
+      grad.addColorStop(1, gradientBottom);
+      drawPass(0, 0, grad);
+    } else {
+      drawPass(0, 0, fill);
+    }
+
+    return totalW;
+  }
+
+  function measureBigNumber(numStr, scale) {
+    const str = String(numStr);
+    const s = scale || 2;
+    const gap = 2 * s;
+    let w = 0;
+    for (let i = 0; i < str.length; i++) {
+      const ch = str[i];
+      w += (ch === '1' ? 5 : 7) * s;
+      if (i < str.length - 1) w += gap;
+    }
+    return w;
+  }
+
+  function drawBigNumber(ctx, numStr, cx, y, opts) {
+    const options = opts || {};
+    const str = String(numStr);
+    const scale = options.scale || 3;
+    const fill = options.fill || '#ffffff';
+    const outline = options.outline || '#241612';
+    const shadow = options.shadow || 'rgba(0,0,0,0.35)';
+    const align = options.align || 'center';
+    const gap = 1 * scale;
+
+    // Compute tight width (1 is narrower just like original Flappy Bird!)
+    let totalW = 0;
+    for (let i = 0; i < str.length; i++) {
+      totalW += (str[i] === '1' ? 5 : 7) * scale;
+      if (i < str.length - 1) totalW += gap;
+    }
+
+    let startX = cx;
+    if (align === 'center') startX = Math.round(cx - totalW / 2);
+    else if (align === 'right') startX = Math.round(cx - totalW);
+    else startX = Math.round(cx);
+    const startY = Math.round(y);
+
+    const drawPass = (ox, oy, color) => {
+      ctx.fillStyle = color;
+      let cursor = startX + ox;
+      for (let i = 0; i < str.length; i++) {
+        const ch = str[i];
+        const glyph = BIG_DIGITS[ch] || BIG_DIGITS['0'];
+        const xShift = ch === '1' ? -scale : 0;
+        for (let r = 0; r < glyph.length; r++) {
+          const row = glyph[r];
+          for (let c = 0; c < row.length; c++) {
+            if (row[c] === '1') {
+              ctx.fillRect(cursor + xShift + c * scale, startY + oy + r * scale, scale, scale);
+            }
+          }
+        }
+        cursor += (ch === '1' ? 5 : 7) * scale + gap;
+      }
+    };
+
+    const o = Math.max(2, Math.round(scale * 0.72));
+    if (shadow) {
+      drawPass(0, o + 2, shadow);
+    }
+    // Thick rounded pixel outline
+    const offsets = [
+      [-o, 0], [o, 0], [0, -o], [0, o],
+      [-o, -o], [o, -o], [-o, o], [o, o]
+    ];
+    for (let i = 0; i < offsets.length; i++) {
+      drawPass(offsets[i][0], offsets[i][1], outline);
+    }
+    drawPass(0, 0, fill);
+  }
+
+  global.HBFont = {
+    drawText,
+    measureText,
+    drawBigNumber,
+    measureBigNumber
+  };
+})(window);
+
+
+/* === audio.js === */
+/* Happy Bird — Zero-Dependency Web Audio Synthesizer (SFX + Cozy Music Box) */
+(function (global) {
+  'use strict';
+
+  class SoundEngine {
+    constructor() {
+      this.ctx = null;
+      this.sfxEnabled = true;
+      this.musicEnabled = true;
+      this.musicTimer = null;
+      this.noteIndex = 0;
+      this.isPlayingMusic = false;
+      this.masterGain = null;
+      this.musicGain = null;
+
+      // Charming, gentle "Jingle Bells" music-box melody (MIDI note, beats)
+      this.melody = [
+        [76, 1], [76, 1], [76, 2],
+        [76, 1], [76, 1], [76, 2],
+        [76, 1], [79, 1], [72, 1.5], [74, 0.5],
+        [76, 4],
+        [77, 1], [77, 1], [77, 1.5], [77, 0.5],
+        [77, 1], [76, 1], [76, 1], [76, 0.5], [76, 0.5],
+        [76, 1], [74, 1], [74, 1], [76, 1],
+        [74, 2], [79, 2],
+        [76, 1], [76, 1], [76, 2],
+        [76, 1], [76, 1], [76, 2],
+        [76, 1], [79, 1], [72, 1.5], [74, 0.5],
+        [76, 4],
+        [77, 1], [77, 1], [77, 1.5], [77, 0.5],
+        [77, 1], [76, 1], [76, 1], [76, 0.5], [76, 0.5],
+        [79, 1], [79, 1], [77, 1], [74, 1],
+        [72, 4]
+      ];
+      this.bassMap = [60, 60, 60, 60, 65, 65, 60, 67, 60, 60, 60, 60, 65, 60, 67, 60];
+      this.stepCount = 0;
+    }
+
+    init() {
+      if (this.ctx) {
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+        return;
+      }
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      this.ctx = new AudioCtx();
+
+      this.masterGain = this.ctx.createGain();
+      this.masterGain.gain.value = 0.85;
+      this.masterGain.connect(this.ctx.destination);
+
+      this.musicGain = this.ctx.createGain();
+      this.musicGain.gain.value = 0.14;
+      this.musicGain.connect(this.masterGain);
+    }
+
+    midiToFreq(midi) {
+      return 440 * Math.pow(2, (midi - 69) / 12);
+    }
+
+    setSfx(enabled) {
+      this.sfxEnabled = !!enabled;
+    }
+
+    setMusic(enabled) {
+      this.musicEnabled = !!enabled;
+      if (!this.musicEnabled) {
+        this.stopMusic();
+      } else if (this.ctx && this.ctx.state === 'running') {
+        this.startMusic();
+      }
+    }
+
+    startMusic() {
+      if (!this.musicEnabled || this.isPlayingMusic) return;
+      this.init();
+      if (!this.ctx) return;
+      this.isPlayingMusic = true;
+      this.scheduleNextNote();
+    }
+
+    stopMusic() {
+      this.isPlayingMusic = false;
+      if (this.musicTimer) {
+        clearTimeout(this.musicTimer);
+        this.musicTimer = null;
+      }
+    }
+
+    scheduleNextNote() {
+      if (!this.isPlayingMusic || !this.musicEnabled || !this.ctx) {
+        this.isPlayingMusic = false;
+        return;
+      }
+      const [midi, beats] = this.melody[this.noteIndex % this.melody.length];
+      const beatMs = 250; // Cozy crisp 120 BPM-feeling music box (quarter = 250ms feels light & bouncy)
+      const durSec = (beats * beatMs) / 1000;
+
+      const now = this.ctx.currentTime;
+      // Celesta / music-box bell tone
+      const osc = this.ctx.createOscillator();
+      const harm = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+
+      osc.type = 'sine';
+      harm.type = 'triangle';
+      const freq = this.midiToFreq(midi);
+      osc.frequency.setValueAtTime(freq, now);
+      harm.frequency.setValueAtTime(freq * 2, now);
+
+      const hGain = this.ctx.createGain();
+      hGain.gain.setValueAtTime(0.18, now);
+      harm.connect(hGain);
+      hGain.connect(gain);
+
+      osc.connect(gain);
+      gain.connect(this.musicGain);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(0.55, now + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + Math.max(0.22, durSec * 1.15));
+
+      osc.start(now);
+      harm.start(now);
+      osc.stop(now + Math.max(0.25, durSec * 1.2));
+      harm.stop(now + Math.max(0.25, durSec * 1.2));
+
+      // Gentle soft bass chime every 4 notes
+      if (this.noteIndex % 4 === 0) {
+        const bMidi = this.bassMap[this.stepCount % this.bassMap.length];
+        this.stepCount++;
+        const bOsc = this.ctx.createOscillator();
+        const bGain = this.ctx.createGain();
+        bOsc.type = 'sine';
+        bOsc.frequency.setValueAtTime(this.midiToFreq(bMidi - 12), now);
+        bOsc.connect(bGain);
+        bGain.connect(this.musicGain);
+        bGain.gain.setValueAtTime(0.001, now);
+        bGain.gain.exponentialRampToValueAtTime(0.32, now + 0.02);
+        bGain.gain.exponentialRampToValueAtTime(0.001, now + 0.72);
+        bOsc.start(now);
+        bOsc.stop(now + 0.75);
+      }
+
+      this.noteIndex++;
+      this.musicTimer = setTimeout(() => this.scheduleNextNote(), beats * beatMs);
+    }
+
+    // Iconic airy flap swoosh + delicate sleigh-bell hint
+    playFlap() {
+      if (!this.sfxEnabled) return;
+      this.init();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+
+      // Pitch-rising wing whoosh (classic Flappy Bird feel!)
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(210, now);
+      osc.frequency.exponentialRampToValueAtTime(520, now + 0.075);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.22, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+      osc.connect(gain);
+      gain.connect(this.masterGain);
+      osc.start(now);
+      osc.stop(now + 0.12);
+
+      // Tiny sparkling sleigh-bell shimmer
+      const bell = this.ctx.createOscillator();
+      const bGain = this.ctx.createGain();
+      bell.type = 'sine';
+      bell.frequency.setValueAtTime(2650 + Math.random() * 240, now);
+      bGain.gain.setValueAtTime(0.001, now);
+      bGain.gain.linearRampToValueAtTime(0.032, now + 0.005);
+      bGain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+      bell.connect(bGain);
+      bGain.connect(this.masterGain);
+      bell.start(now);
+      bell.stop(now + 0.1);
+    }
+
+    // Classic bright two-note point chime (festive crystal bell!)
+    playScore() {
+      if (!this.sfxEnabled) return;
+      this.init();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+
+      const notes = [
+        { freq: 987.77, t: 0, d: 0.09, v: 0.2 },     // B5
+        { freq: 1318.51, t: 0.075, d: 0.26, v: 0.24 } // E6
+      ];
+      for (let i = 0; i < notes.length; i++) {
+        const n = notes[i];
+        const osc = this.ctx.createOscillator();
+        const over = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        over.type = 'triangle';
+        osc.frequency.setValueAtTime(n.freq, now + n.t);
+        over.frequency.setValueAtTime(n.freq * 2, now + n.t);
+
+        const oGain = this.ctx.createGain();
+        oGain.gain.setValueAtTime(0.16, now + n.t);
+        over.connect(oGain);
+        oGain.connect(gain);
+
+        osc.connect(gain);
+        gain.connect(this.masterGain);
+
+        gain.gain.setValueAtTime(0.001, now + n.t);
+        gain.gain.linearRampToValueAtTime(n.v, now + n.t + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + n.t + n.d);
+
+        osc.start(now + n.t);
+        over.start(now + n.t);
+        osc.stop(now + n.t + n.d + 0.02);
+        over.stop(now + n.t + n.d + 0.02);
+      }
+    }
+
+    // Punchy classic hit thwack + brief bell clatter
+    playHit() {
+      if (!this.sfxEnabled) return;
+      this.init();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+
+      // Low impact thud
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(160, now);
+      osc.frequency.exponentialRampToValueAtTime(52, now + 0.14);
+      gain.gain.setValueAtTime(0.24, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+      osc.connect(gain);
+      gain.connect(this.masterGain);
+      osc.start(now);
+      osc.stop(now + 0.16);
+
+      // Crisp noise burst
+      const bufferSize = Math.floor(this.ctx.sampleRate * 0.09);
+      const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
+      }
+      const noise = this.ctx.createBufferSource();
+      noise.buffer = buffer;
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value = 900;
+      const nGain = this.ctx.createGain();
+      nGain.gain.setValueAtTime(0.22, now);
+      nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+      noise.connect(filter);
+      filter.connect(nGain);
+      nGain.connect(this.masterGain);
+      noise.start(now);
+    }
+
+    // Classic falling whistle when knocked out mid-air
+    playDie() {
+      if (!this.sfxEnabled) return;
+      this.init();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sawtooth';
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(1400, now);
+      filter.frequency.exponentialRampToValueAtTime(280, now + 0.34);
+
+      osc.frequency.setValueAtTime(560, now);
+      osc.frequency.exponentialRampToValueAtTime(120, now + 0.35);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.14, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.masterGain);
+      osc.start(now);
+      osc.stop(now + 0.38);
+    }
+
+    // Joyful celesta arpeggio for new high score / medal
+    playFanfare() {
+      if (!this.sfxEnabled) return;
+      this.init();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const chord = [523.25, 659.25, 783.99, 1046.5];
+      for (let i = 0; i < chord.length; i++) {
+        const t = now + i * 0.07;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(chord[i], t);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.16, t + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+        osc.connect(gain);
+        gain.connect(this.masterGain);
+        osc.start(t);
+        osc.stop(t + 0.38);
+      }
+    }
+
+    // Crisp button click
+    playClick() {
+      if (!this.sfxEnabled) return;
+      this.init();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(640, now);
+      osc.frequency.exponentialRampToValueAtTime(880, now + 0.045);
+      gain.gain.setValueAtTime(0.12, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+      osc.connect(gain);
+      gain.connect(this.masterGain);
+      osc.start(now);
+      osc.stop(now + 0.06);
+    }
+  }
+
+  global.HBSound = new SoundEngine();
+})(window);
+
+
+/* === sprites.js === */
+/* Happy Bird — Handcrafted Christmas Pixel-Art Sprite Engine */
+(function (global) {
+  'use strict';
+
+  const HB = global.HB;
+
+  function makeCanvas(w, h) {
+    const c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    const ctx = c.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+    return { canvas: c, ctx };
+  }
+
+  function pxRect(ctx, x, y, w, h, color) {
+    ctx.fillStyle = color;
+    ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+  }
+
+  function buildCloud(ctx, x, y, w, h, topCol, shadeCol) {
+    // Classic bumpy pixel cloud silhouette
+    const r = Math.floor(h / 2);
+    pxRect(ctx, x + 4, y + r, w - 8, r, shadeCol);
+    pxRect(ctx, x, y + r + 2, w, r - 4, shadeCol);
+    pxRect(ctx, x + 6, y + r - 6, Math.floor(w * 0.34), 10, topCol);
+    pxRect(ctx, x + Math.floor(w * 0.28), y, Math.floor(w * 0.38), h - 4, topCol);
+    pxRect(ctx, x + Math.floor(w * 0.56), y + r - 8, Math.floor(w * 0.34), 12, topCol);
+    pxRect(ctx, x + 2, y + r, w - 4, r - 4, topCol);
+    // Flat snowy base
+    pxRect(ctx, x + 2, y + h - 5, w - 4, 3, shadeCol);
+  }
+
+  function buildPineTree(ctx, cx, baseY, h, w, treeCol, darkCol, snowCol, lightCols) {
+    const tiers = 3;
+    for (let t = 0; t < tiers; t++) {
+      const tierBaseY = baseY - t * Math.floor(h * 0.26);
+      const tierH = Math.floor(h * (0.42 - t * 0.04));
+      const tierW = Math.floor(w * (1 - t * 0.22));
+      for (let row = 0; row < tierH; row++) {
+        const frac = row / tierH;
+        const rw = Math.max(2, Math.round(tierW * (1 - frac)));
+        const y = tierBaseY - row;
+        const x = Math.round(cx - rw / 2);
+        pxRect(ctx, x, y, rw, 1, treeCol);
+        // Right side shade
+        pxRect(ctx, Math.round(cx + rw * 0.1), y, Math.max(1, Math.floor(rw * 0.4)), 1, darkCol);
+      }
+      // Snow cap dusting along tier bottom tips
+      pxRect(ctx, Math.round(cx - tierW / 2), tierBaseY - 1, 3, 2, snowCol);
+      pxRect(ctx, Math.round(cx + tierW / 2 - 3), tierBaseY - 1, 3, 2, snowCol);
+      if (t === tiers - 1) {
+        pxRect(ctx, cx - 1, tierBaseY - tierH, 3, 3, snowCol);
+      }
+    }
+    // Optional tiny fairy lights
+    if (lightCols && lightCols.length) {
+      for (let i = 0; i < lightCols.length; i++) {
+        const ox = (i % 2 === 0 ? -1 : 1) * (2 + (i * 2) % Math.max(3, Math.floor(w * 0.28)));
+        const oy = 6 + i * Math.floor(h * 0.19);
+        pxRect(ctx, cx + ox, baseY - oy, 2, 2, lightCols[i]);
+      }
+    }
+  }
+
+  function buildHouse(ctx, x, baseY, w, h, wallCol, shadeCol, roofCol, snowCol, winCol, hasSteeple) {
+    // Wall
+    pxRect(ctx, x, baseY - h, w, h, wallCol);
+    pxRect(ctx, x + Math.floor(w * 0.65), baseY - h, Math.ceil(w * 0.35), h, shadeCol);
+
+    // Chimney
+    const chX = x + 3;
+    pxRect(ctx, chX, baseY - h - 10, 5, 8, shadeCol);
+    pxRect(ctx, chX - 1, baseY - h - 11, 7, 2, snowCol);
+
+    // Sloped roof
+    const roofH = Math.floor(w * 0.42);
+    for (let r = 0; r < roofH; r++) {
+      const rw = w + 4 - Math.floor((r / roofH) * (w + 2));
+      const rx = Math.round(x + w / 2 - rw / 2);
+      pxRect(ctx, rx, baseY - h - r, rw, 1, roofCol);
+      if (r >= roofH - 3 || r === 0) {
+        pxRect(ctx, rx, baseY - h - r, rw, 1, snowCol);
+      }
+    }
+    // Snow overhang lip
+    pxRect(ctx, x - 2, baseY - h - 1, w + 4, 2, snowCol);
+
+    // Steeple on tallest house
+    if (hasSteeple) {
+      const sx = Math.round(x + w / 2 - 4);
+      pxRect(ctx, sx, baseY - h - roofH - 12, 8, 12, wallCol);
+      for (let r = 0; r < 10; r++) {
+        const rw = Math.max(1, 10 - r);
+        pxRect(ctx, Math.round(x + w / 2 - rw / 2), baseY - h - roofH - 12 - r, rw, 1, roofCol);
+      }
+      // Glowing tiny golden star atop steeple
+      pxRect(ctx, Math.round(x + w / 2 - 1), baseY - h - roofH - 24, 2, 3, '#ffe478');
+      pxRect(ctx, Math.round(x + w / 2 - 2), baseY - h - roofH - 23, 4, 1, '#ffe478');
+    }
+
+    // Warm glowing windows
+    const winW = 4;
+    const winH = 5;
+    const cols = Math.max(1, Math.floor((w - 6) / 7));
+    for (let c = 0; c < cols; c++) {
+      const wx = x + 4 + c * 7;
+      const wy = baseY - h + 6;
+      if (wy + winH < baseY - 2) {
+        pxRect(ctx, wx, wy, winW, winH, winCol);
+        pxRect(ctx, wx + 1, wy + 1, 1, 2, '#fff8cf');
+      }
+      if (h > 22 && wy + 14 < baseY - 2) {
+        pxRect(ctx, wx, wy + 9, winW, winH, winCol);
+      }
+    }
+  }
+
+  function createBackground(mode) {
+    const { canvas, ctx } = makeCanvas(HB.WIDTH, HB.HEIGHT);
+    const isNight = mode === 'night';
+
+    // Crisp multi-band sky gradient
+    const sky = ctx.createLinearGradient(0, 0, 0, HB.GROUND_Y);
+    if (isNight) {
+      sky.addColorStop(0, '#0a162b');
+      sky.addColorStop(0.45, '#132a4f');
+      sky.addColorStop(0.78, '#1e436b');
+      sky.addColorStop(1, '#2d5c7f');
+    } else {
+      sky.addColorStop(0, '#4a9cd1');
+      sky.addColorStop(0.48, '#77bfe6');
+      sky.addColorStop(0.82, '#b9e3f5');
+      sky.addColorStop(1, '#fde8de'); // Cozy rosy winter horizon glow!
+    }
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, HB.WIDTH, HB.GROUND_Y);
+
+    if (isNight) {
+      // Subtle northern lights aurora ribbon (pixel bands)
+      const auroraColors = [
+        'rgba(82, 232, 180, 0.08)',
+        'rgba(82, 232, 180, 0.14)',
+        'rgba(104, 198, 255, 0.09)'
+      ];
+      for (let x = 0; x < HB.WIDTH; x += 2) {
+        const wave = Math.sin(x * 0.025) * 14 + Math.cos(x * 0.012) * 8;
+        const baseY = 92 + wave;
+        pxRect(ctx, x, baseY - 10, 2, 24, auroraColors[0]);
+        pxRect(ctx, x, baseY, 2, 14, auroraColors[1]);
+        pxRect(ctx, x, baseY - 18, 2, 10, auroraColors[2]);
+      }
+
+      // Crescent moon with soft halo
+      ctx.fillStyle = 'rgba(255, 244, 194, 0.12)';
+      ctx.beginPath();
+      ctx.arc(232, 74, 28, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255, 244, 194, 0.2)';
+      ctx.beginPath();
+      ctx.arc(232, 74, 19, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fff3b8';
+      ctx.beginPath();
+      ctx.arc(232, 74, 13, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#112647';
+      ctx.beginPath();
+      ctx.arc(238, 70, 11, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Static crisp stars (animated twinkle overlay is drawn in game.js)
+      const stars = [
+        [20, 28], [54, 46], [82, 22], [116, 62], [148, 30], [178, 54],
+        [202, 24], [268, 42], [254, 108], [36, 98], [94, 112], [134, 96],
+        [164, 126], [196, 104], [64, 146], [14, 152], [274, 148], [122, 156]
+      ];
+      for (let i = 0; i < stars.length; i++) {
+        const [sx, sy] = stars[i];
+        pxRect(ctx, sx, sy, i % 3 === 0 ? 2 : 1, i % 3 === 0 ? 2 : 1, i % 2 === 0 ? '#ffffff' : '#cfe8ff');
+      }
+    } else {
+      // Soft bright winter sun glow on upper right
+      ctx.fillStyle = 'rgba(255, 248, 220, 0.24)';
+      ctx.beginPath();
+      ctx.arc(230, 82, 34, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255, 250, 232, 0.52)';
+      ctx.beginPath();
+      ctx.arc(230, 82, 20, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fffbe6';
+      ctx.beginPath();
+      ctx.arc(230, 82, 13, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Classic puffy pixel clouds along lower-mid sky (just like original Flappy Bird!)
+      buildCloud(ctx, -10, 266, 76, 28, '#f8fcff', '#d6eaf5');
+      buildCloud(ctx, 56, 248, 92, 34, '#ffffff', '#dcecf7');
+      buildCloud(ctx, 140, 262, 82, 28, '#f8fcff', '#d4e8f5');
+      buildCloud(ctx, 214, 244, 96, 36, '#ffffff', '#dcecf7');
+    }
+
+    // Distant snowy alpine hills
+    for (let x = 0; x < HB.WIDTH; x++) {
+      const h1 = Math.sin(x * 0.021 + 0.6) * 20 + Math.sin(x * 0.048) * 9 + 72;
+      const yTop = Math.round(HB.GROUND_Y - h1);
+      pxRect(ctx, x, yTop, 1, HB.GROUND_Y - yTop, isNight ? '#1c3959' : '#c6e2f2');
+      pxRect(ctx, x, yTop, 1, 5, isNight ? '#345878' : '#f2f9ff');
+    }
+
+    // Cozy village roofline band (echoes the classic Flappy Bird city skyline!)
+    const villageBase = HB.GROUND_Y - 14;
+    const wall = isNight ? '#1f2e47' : '#d8e4ec';
+    const shade = isNight ? '#141f33' : '#b2c5d4';
+    const roof = isNight ? '#2b3e5e' : '#7b5b52';
+    const snow = isNight ? '#9dbad4' : '#ffffff';
+    const win = isNight ? '#ffd261' : '#ffe38d';
+
+    const houses = [
+      { x: 6, w: 28, h: 24, steeple: false },
+      { x: 38, w: 24, h: 32, steeple: false },
+      { x: 68, w: 32, h: 28, steeple: true },
+      { x: 108, w: 26, h: 22, steeple: false },
+      { x: 144, w: 30, h: 30, steeple: false },
+      { x: 184, w: 24, h: 24, steeple: false },
+      { x: 214, w: 34, h: 28, steeple: false },
+      { x: 254, w: 28, h: 34, steeple: false }
+    ];
+    for (let i = 0; i < houses.length; i++) {
+      const h = houses[i];
+      buildHouse(ctx, h.x, villageBase, h.w, h.h, wall, shade, roof, snow, win, h.steeple);
+    }
+
+    // Mid-foreground snowy pine silhouettes with subtle warm Christmas lights
+    const treeMain = isNight ? '#174238' : '#2f7a59';
+    const treeDark = isNight ? '#0e2b25' : '#1f5940';
+    const treeSnow = isNight ? '#a7c6dc' : '#f4fbff';
+    const lightsA = ['#ff5964', '#ffe066', '#6bf178'];
+    const lightsB = ['#ffe066', '#72efdd', '#ff5964'];
+    const trees = [
+      { x: 0, h: 46, w: 28, l: null },
+      { x: 30, h: 36, w: 22, l: isNight ? lightsA : null },
+      { x: 64, h: 32, w: 20, l: null },
+      { x: 102, h: 48, w: 28, l: isNight ? lightsB : null },
+      { x: 138, h: 38, w: 24, l: null },
+      { x: 174, h: 52, w: 30, l: isNight ? lightsA : null },
+      { x: 210, h: 36, w: 22, l: null },
+      { x: 248, h: 44, w: 26, l: isNight ? lightsB : null },
+      { x: 282, h: 40, w: 26, l: null }
+    ];
+    for (let i = 0; i < trees.length; i++) {
+      const t = trees[i];
+      buildPineTree(ctx, t.x, HB.GROUND_Y - 2, t.h, t.w, treeMain, treeDark, treeSnow, t.l);
+    }
+
+    // Soft snow bank lining the very base behind the ground strip
+    pxRect(ctx, 0, HB.GROUND_Y - 8, HB.WIDTH, 10, isNight ? '#6e8eab' : '#e6f5ff');
+    pxRect(ctx, 0, HB.GROUND_Y - 5, HB.WIDTH, 6, isNight ? '#a3bfd6' : '#ffffff');
+
+    return canvas;
+  }
+
+  // Exact repeating 24px-wide ground strip (y = 400..512)
+  function createGroundTile() {
+    const W = HB.GROUND_TILE_W;
+    const H = HB.GROUND_HEIGHT;
+    const { canvas, ctx } = makeCanvas(W, H);
+
+    // Rich cozy gingerbread-cocoa earth body
+    pxRect(ctx, 0, 0, W, H, '#6e452e');
+    pxRect(ctx, 0, 18, W, H - 18, '#7a4d34');
+
+    // Top dark crisp border
+    pxRect(ctx, 0, 0, W, 2, '#281814');
+
+    // Fluffy fresh snow lip (y = 2..10)
+    pxRect(ctx, 0, 2, W, 7, '#ffffff');
+    pxRect(ctx, 0, 7, W, 3, '#d4e8f7');
+    // Subtle scalloped snowbumps seamlessly tiling across 24px
+    const bumps = [
+      [0, 5], [1, 6], [2, 6], [3, 5],
+      [7, 4], [8, 5], [9, 6], [10, 6], [11, 5], [12, 4],
+      [16, 5], [17, 6], [18, 6], [19, 5], [22, 4], [23, 5]
+    ];
+    for (let i = 0; i < bumps.length; i++) {
+      const [bx, bh] = bumps[i];
+      pxRect(ctx, bx, 8, 1, bh - 2, '#d4e8f7');
+      pxRect(ctx, bx, 8, 1, bh - 3, '#ffffff');
+    }
+
+    // Iconic diagonal festive stripe bar (echoes classic Flappy Bird green chevron!)
+    // Peppermint pine-green & frost-mint diagonal stripes
+    const barY = 13;
+    const barH = 12;
+    pxRect(ctx, 0, barY - 1, W, 1, '#1a3624');
+    pxRect(ctx, 0, barY, W, barH, '#1e784a');
+    for (let y = 0; y < barH; y++) {
+      for (let x = 0; x < W; x++) {
+        const stripe = ((x + y) % 12 + 12) % 12;
+        if (stripe < 5) {
+          pxRect(ctx, x, barY + y, 1, 1, '#44b876');
+        } else if (stripe === 5) {
+          pxRect(ctx, x, barY + y, 1, 1, '#e8fcef'); // Crisp frosty highlight
+        }
+      }
+    }
+    // Red berry ribbon accent line directly below stripe bar
+    pxRect(ctx, 0, barY + barH, W, 2, '#b81d2c');
+    pxRect(ctx, 0, barY + barH + 2, W, 2, '#4a2a1d');
+
+    // Earth texture pebbles & subtle frosting dots (seamlessly tiled!)
+    const specks = [
+      [3, 38, '#5e3824'], [4, 38, '#8d5d41'],
+      [14, 48, '#5e3824'], [15, 49, '#5e3824'],
+      [8, 66, '#8d5d41'], [9, 66, '#5e3824'],
+      [19, 78, '#5e3824'], [20, 78, '#8d5d41'],
+      [5, 92, '#5e3824'], [17, 98, '#8d5d41'],
+      [11, 56, '#966548'], [2, 82, '#8d5d41']
+    ];
+    for (let i = 0; i < specks.length; i++) {
+      pxRect(ctx, specks[i][0], specks[i][1], 2, 2, specks[i][2]);
+    }
+
+    // Deep subtle bottom vignette gradient
+    const g = ctx.createLinearGradient(0, 34, 0, H);
+    g.addColorStop(0, 'rgba(35, 16, 12, 0)');
+    g.addColorStop(1, 'rgba(22, 10, 8, 0.35)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 34, W, H - 34);
+
+    return canvas;
+  }
+
+  // Festive Peppermint Candy-Cane Pipes (52px wide exact original geometry!)
+  function createPipeSprite(isTop) {
+    const W = HB.PIPE_WIDTH; // 52
+    const H = 340;
+    const capH = HB.PIPE_CAP_H; // 26
+    const { canvas, ctx } = makeCanvas(W, H);
+    const outline = '#2c1115';
+
+    // Helper: draw candy-cane striped column with authentic cylindrical lighting
+    function drawCandyStrip(xStart, yStart, width, height, stripeShift) {
+      for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+          const band = ((x + y + stripeShift) % 24 + 24) % 24;
+          const isRed = band < 12;
+          let col;
+          // Cylindrical shading zones across pipe width (classic Flappy Bird specular!)
+          const rel = x / width;
+          if (rel < 0.08) {
+            col = isRed ? '#ff6b75' : '#ffffff';
+          } else if (rel < 0.24) {
+            col = isRed ? '#f03e4b' : '#fffdf7'; // Specular highlight stripe
+          } else if (rel < 0.62) {
+            col = isRed ? '#d42031' : '#f4ebe1'; // Main body
+          } else if (rel < 0.84) {
+            col = isRed ? '#a81423' : '#dccab8'; // Mid shadow
+          } else {
+            col = isRed ? '#7c0d19' : '#bda693'; // Deep right shadow
+          }
+          ctx.fillStyle = col;
+          ctx.fillRect(xStart + x, yStart + y, 1, 1);
+        }
+      }
+    }
+
+    // Shaft geometry (48px centered inside 52px)
+    const shaftX = 2;
+    const shaftW = 48;
+    const shaftY = isTop ? 0 : capH;
+    const shaftH = H - capH;
+
+    // Shaft dark outline + peppermint stripes
+    pxRect(ctx, shaftX, shaftY, shaftW, shaftH, outline);
+    drawCandyStrip(shaftX + 2, shaftY, shaftW - 4, shaftH, isTop ? 6 : 0);
+
+    // Subtle crisp inner highlight line along left shaft edge
+    ctx.fillStyle = 'rgba(255,255,255,0.28)';
+    ctx.fillRect(shaftX + 5, shaftY, 3, shaftH);
+
+    // Beveled Cap (52x26 exact!)
+    const capY = isTop ? H - capH : 0;
+    pxRect(ctx, 0, capY, W, capH, outline);
+    drawCandyStrip(2, capY + 2, W - 4, capH - 4, isTop ? 10 : 4);
+    ctx.fillStyle = 'rgba(255,255,255,0.34)';
+    ctx.fillRect(5, capY + 2, 4, capH - 4);
+
+    // Top/bottom inner lip bevel
+    if (isTop) {
+      // Soft dark underside shadow above hanging cap
+      pxRect(ctx, shaftX + 2, capY - 2, shaftW - 4, 2, 'rgba(0,0,0,0.28)');
+      // Frosty snow rim + crisp icicles hanging from upper pipe lip
+      pxRect(ctx, 2, capY + capH - 5, W - 4, 3, '#eef8ff');
+      const icicles = [
+        [6, 3], [14, 5], [22, 3], [31, 4], [40, 3], [45, 4]
+      ];
+      for (let i = 0; i < icicles.length; i++) {
+        const [ix, ih] = icicles[i];
+        pxRect(ctx, ix - 1, capY + capH - 2, 3, 2, '#d8efff');
+        pxRect(ctx, ix, capY + capH, 1, ih - 1, '#f4fbff');
+        pxRect(ctx, ix, capY + capH + ih - 2, 1, 1, '#9ad0f0');
+      }
+    } else {
+      // Soft cast shadow beneath bottom cap
+      pxRect(ctx, shaftX + 2, capY + capH, shaftW - 4, 3, 'rgba(0,0,0,0.3)');
+      // Fluffy draped snow cap along top of lower pipe lip
+      pxRect(ctx, 2, capY + 2, W - 4, 4, '#ffffff');
+      pxRect(ctx, 2, capY + 5, W - 4, 2, '#d2e8f7');
+      const drips = [
+        [4, 4], [5, 5], [6, 4],
+        [13, 4], [14, 6], [15, 5],
+        [27, 4], [28, 5], [29, 4],
+        [39, 4], [40, 6], [41, 4],
+        [46, 3], [47, 4]
+      ];
+      for (let i = 0; i < drips.length; i++) {
+        const [dx, dh] = drips[i];
+        pxRect(ctx, dx, capY + 4, 1, dh - 1, '#d2e8f7');
+        pxRect(ctx, dx, capY + 3, 1, dh - 2, '#ffffff');
+      }
+    }
+
+    // Small festive holly berry sprig centered on the cap!
+    const hx = Math.floor(W / 2);
+    const hy = capY + (isTop ? 12 : 15);
+    // Left holly leaf
+    pxRect(ctx, hx - 7, hy - 1, 5, 3, '#11542f');
+    pxRect(ctx, hx - 6, hy - 1, 4, 2, '#228b4f');
+    // Right holly leaf
+    pxRect(ctx, hx + 2, hy - 1, 5, 3, '#11542f');
+    pxRect(ctx, hx + 2, hy - 1, 4, 2, '#228b4f');
+    // Three bright berries
+    pxRect(ctx, hx - 2, hy - 2, 2, 2, '#ff3040');
+    pxRect(ctx, hx + 0, hy - 2, 2, 2, '#ff3040');
+    pxRect(ctx, hx - 1, hy + 0, 2, 2, '#d41727');
+    pxRect(ctx, hx - 2, hy - 2, 1, 1, '#ff9aa2');
+
+    return canvas;
+  }
+
+  // Handcrafted Christmas Bird Sprite (drawn onto 52x44 canvas, body centered at cx=26, cy=25)
+  function createBirdFrame(skin, wingState) {
+    const W = 52;
+    const H = 44;
+    const { canvas, ctx } = makeCanvas(W, H);
+    const ox = 9; // offset so classic 34x24 body sits cleanly inside with room for hat & scarf
+    const oy = 13;
+    const outline = '#231815';
+
+    // Trailing festive scarf tails (left behind bird!)
+    const scarfY = oy + 14;
+    const scarfShift = wingState === 0 ? -1 : wingState === 2 ? 1 : 0;
+    pxRect(ctx, ox - 7, scarfY + scarfShift, 9, 5, outline);
+    pxRect(ctx, ox - 6, scarfY + 1 + scarfShift, 7, 3, skin.scarfMain);
+    pxRect(ctx, ox - 4, scarfY + 1 + scarfShift, 2, 3, skin.scarfStripe);
+    // Tiny dangling scarf notch
+    pxRect(ctx, ox - 8, scarfY + 2 + scarfShift, 2, 3, outline);
+    pxRect(ctx, ox - 7, scarfY + 3 + scarfShift, 1, 1, skin.scarfStripe);
+
+    // Classic plump Flappy Bird oval silhouette (34x24)
+    // Outer outline
+    pxRect(ctx, ox + 10, oy + 0, 12, 2, outline);
+    pxRect(ctx, ox + 6, oy + 2, 20, 2, outline);
+    pxRect(ctx, ox + 4, oy + 4, 24, 2, outline);
+    pxRect(ctx, ox + 2, oy + 6, 28, 12, outline);
+    pxRect(ctx, ox + 4, oy + 18, 24, 2, outline);
+    pxRect(ctx, ox + 6, oy + 20, 20, 2, outline);
+    pxRect(ctx, ox + 10, oy + 22, 12, 2, outline);
+
+    // Main body fill
+    pxRect(ctx, ox + 10, oy + 2, 12, 20, skin.bodyMain);
+    pxRect(ctx, ox + 6, oy + 4, 20, 16, skin.bodyMain);
+    pxRect(ctx, ox + 4, oy + 6, 24, 12, skin.bodyMain);
+
+    // Top warm highlight band
+    pxRect(ctx, ox + 10, oy + 2, 12, 3, skin.bodyLight);
+    pxRect(ctx, ox + 7, oy + 4, 14, 3, skin.bodyLight);
+    pxRect(ctx, ox + 6, oy + 6, 10, 2, skin.bodyLight);
+
+    // Shaded lower back & curve
+    pxRect(ctx, ox + 6, oy + 16, 20, 4, skin.bodyShade);
+    pxRect(ctx, ox + 10, oy + 19, 12, 3, skin.bodyShade);
+
+    // Soft bright cream chest belly
+    pxRect(ctx, ox + 18, oy + 14, 9, 4, skin.belly);
+    pxRect(ctx, ox + 16, oy + 17, 10, 3, skin.belly);
+
+    // Adorable rosy Christmas cheek blush
+    pxRect(ctx, ox + 18, oy + 13, 4, 2, skin.cheek);
+
+    // Cozy neck scarf wrap
+    pxRect(ctx, ox + 6, oy + 14, 14, 4, outline);
+    pxRect(ctx, ox + 7, oy + 15, 12, 2, skin.scarfMain);
+    pxRect(ctx, ox + 10, oy + 15, 2, 2, skin.scarfStripe);
+    pxRect(ctx, ox + 15, oy + 15, 2, 2, skin.scarfStripe);
+
+    // Big expressive classic Flappy Bird eye!
+    pxRect(ctx, ox + 18, oy + 3, 9, 10, outline);
+    pxRect(ctx, ox + 17, oy + 4, 11, 8, outline);
+    pxRect(ctx, ox + 19, oy + 4, 7, 8, '#ffffff');
+    pxRect(ctx, ox + 18, oy + 5, 9, 6, '#ffffff');
+    // Subtle lower eye shadow
+    pxRect(ctx, ox + 19, oy + 10, 7, 1, '#dce7f0');
+    // Pupil + crisp catchlight
+    pxRect(ctx, ox + 23, oy + 6, 2, 4, outline);
+    pxRect(ctx, ox + 23, oy + 6, 1, 1, '#ffffff');
+
+    // Classic chunky split orange beak
+    pxRect(ctx, ox + 22, oy + 12, 11, 4, outline);
+    pxRect(ctx, ox + 24, oy + 13, 8, 2, skin.beakTop);
+    pxRect(ctx, ox + 25, oy + 13, 5, 1, '#ffc478'); // specular
+    pxRect(ctx, ox + 22, oy + 16, 10, 4, outline);
+    pxRect(ctx, ox + 24, oy + 17, 7, 2, skin.beakBot);
+
+    // Animated Wing (3 classic states: 0=up, 1=mid, 2=down)
+    let wy = oy + 10;
+    let wh = 7;
+    if (wingState === 0) {
+      wy = oy + 5;
+      wh = 7;
+    } else if (wingState === 1) {
+      wy = oy + 9;
+      wh = 7;
+    } else {
+      wy = oy + 13;
+      wh = 7;
+    }
+    pxRect(ctx, ox + 2, wy, 12, wh, outline);
+    pxRect(ctx, ox + 1, wy + 1, 14, wh - 2, outline);
+    pxRect(ctx, ox + 3, wy + 1, 10, wh - 2, skin.wingMain);
+    pxRect(ctx, ox + 2, wy + 2, 12, wh - 4, skin.wingMain);
+    pxRect(ctx, ox + 3, wy + 1, 8, 2, skin.wingLight);
+    pxRect(ctx, ox + 3, wy + wh - 2, 9, 1, skin.wingShade);
+
+    // Decorative Santa / Elf Hat (strictly above body, NEVER affects hitbox!)
+    const hy = oy - 2;
+    // White fluffy brim
+    pxRect(ctx, ox + 6, hy + 1, 18, 5, outline);
+    pxRect(ctx, ox + 5, hy + 2, 20, 3, outline);
+    pxRect(ctx, ox + 7, hy + 2, 16, 3, skin.hatTrim);
+    pxRect(ctx, ox + 8, hy + 4, 14, 1, '#d9e6f0');
+
+    // Hat cone draping backward to the left
+    pxRect(ctx, ox + 7, hy - 3, 14, 5, outline);
+    pxRect(ctx, ox + 8, hy - 2, 12, 3, skin.hatMain);
+    pxRect(ctx, ox + 13, hy - 2, 7, 3, skin.hatShade);
+
+    pxRect(ctx, ox + 5, hy - 6, 13, 4, outline);
+    pxRect(ctx, ox + 6, hy - 5, 11, 2, skin.hatMain);
+    pxRect(ctx, ox + 11, hy - 5, 6, 2, skin.hatShade);
+
+    pxRect(ctx, ox + 3, hy - 8, 10, 4, outline);
+    pxRect(ctx, ox + 4, hy - 7, 8, 2, skin.hatMain);
+
+    pxRect(ctx, ox + 1, hy - 7, 6, 4, outline);
+    pxRect(ctx, ox + 2, hy - 6, 4, 2, skin.hatShade);
+
+    // Fluffy bobbing pom-pom!
+    const pomShift = wingState === 0 ? -1 : wingState === 2 ? 1 : 0;
+    pxRect(ctx, ox - 2, hy - 6 + pomShift, 6, 6, outline);
+    pxRect(ctx, ox - 1, hy - 5 + pomShift, 4, 4, '#ffffff');
+    pxRect(ctx, ox - 1, hy - 2 + pomShift, 4, 1, '#d5e4f0');
+
+    return canvas;
+  }
+
+  // Festive ornate circular medals (44x44)
+  function createMedal(id) {
+    const S = 44;
+    const { canvas, ctx } = makeCanvas(S, S);
+    const cx = S / 2;
+    const cy = S / 2;
+
+    const palettes = {
+      bronze: { rim: '#c4723c', mid: '#df9458', dark: '#7c3f1a', hi: '#ffd4a3', icon: '#6e3214' },
+      silver: { rim: '#b8cad8', mid: '#e2edf5', dark: '#6d8294', hi: '#ffffff', icon: '#485d70' },
+      gold: { rim: '#e09a1e', mid: '#ffd54a', dark: '#9e6208', hi: '#fff4a8', icon: '#8f5200' },
+      platinum: { rim: '#6ec9e8', mid: '#e6faff', dark: '#307e9e', hi: '#ffffff', icon: '#1d6280' }
+    };
+    const p = palettes[id] || palettes.bronze;
+
+    // Outer dark crisp ring
+    ctx.fillStyle = '#241612';
+    ctx.beginPath();
+    ctx.arc(cx, cy, 20, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Rim bezel
+    ctx.fillStyle = p.dark;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 18, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = p.rim;
+    ctx.beginPath();
+    ctx.arc(cx - 1, cy - 1, 17, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Inner coin face
+    ctx.fillStyle = p.mid;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 13, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Top-left diagonal shine
+    ctx.fillStyle = p.hi;
+    ctx.fillRect(cx - 9, cy - 9, 4, 4);
+    ctx.fillRect(cx - 6, cy - 11, 3, 2);
+
+    // Inner emblem (snowflake / candy star)
+    ctx.fillStyle = p.icon;
+    ctx.fillRect(cx - 1, cy - 8, 2, 16);
+    ctx.fillRect(cx - 8, cy - 1, 16, 2);
+    ctx.fillRect(cx - 5, cy - 5, 2, 2);
+    ctx.fillRect(cx + 3, cy - 5, 2, 2);
+    ctx.fillRect(cx - 5, cy + 3, 2, 2);
+    ctx.fillRect(cx + 3, cy + 3, 2, 2);
+
+    // Bright center sparkle
+    ctx.fillStyle = p.hi;
+    ctx.fillRect(cx - 2, cy - 2, 4, 4);
+
+    // Tiny holly/bow ribbon hint at very top
+    pxRect(ctx, cx - 4, 1, 8, 4, '#d92638');
+    pxRect(ctx, cx - 1, 1, 2, 4, '#ffdf70');
+
+    return canvas;
+  }
+
+  // Draw crisp beveled pixel Christmas arcade button
+  function drawButton(ctx, rect, label, opts) {
+    const o = opts || {};
+    const pressed = !!o.pressed;
+    const fill = o.fill || '#d92638';
+    const light = o.light || '#ff5e6c';
+    const dark = o.dark || '#8f1320';
+    const textCol = o.textCol || '#ffffff';
+    const yOff = pressed ? 2 : 0;
+
+    // Drop shadow
+    if (!pressed) {
+      pxRect(ctx, rect.x, rect.y + 3, rect.w, rect.h, 'rgba(0,0,0,0.38)');
+    }
+    // Outer outline
+    pxRect(ctx, rect.x, rect.y + yOff, rect.w, rect.h, '#241612');
+    // Outer snow-cream trim
+    pxRect(ctx, rect.x + 2, rect.y + 2 + yOff, rect.w - 4, rect.h - 4, '#f8f5ef');
+    // Inner face
+    pxRect(ctx, rect.x + 4, rect.y + 4 + yOff, rect.w - 8, rect.h - 8, fill);
+    // Top specular bevel
+    pxRect(ctx, rect.x + 4, rect.y + 4 + yOff, rect.w - 8, 4, light);
+    // Bottom deep bevel
+    pxRect(ctx, rect.x + 4, rect.y + rect.h - 8 + yOff, rect.w - 8, 4, dark);
+
+    // Subtle festive snow corners
+    pxRect(ctx, rect.x + 2, rect.y + 2 + yOff, 5, 2, '#ffffff');
+    pxRect(ctx, rect.x + rect.w - 7, rect.y + 2 + yOff, 5, 2, '#ffffff');
+
+    const scale = o.scale || 2;
+    global.HBFont.drawText(ctx, label, rect.x + rect.w / 2, rect.y + rect.h / 2 - (7 * scale) / 2 + yOff - 1, {
+      scale,
+      align: 'center',
+      fill: textCol,
+      outline: '#241612',
+      outlineSize: 1
+    });
+  }
+
+  // Compact top-bar pixel icon button
+  function drawIconButton(ctx, rect, type, active, pressed) {
+    const yOff = pressed ? 1 : 0;
+    const bg = active === false ? '#5f697a' : '#24415e';
+    const hi = active === false ? '#7d8899' : '#3a6085';
+
+    pxRect(ctx, rect.x, rect.y + 2, rect.w, rect.h, 'rgba(0,0,0,0.28)');
+    pxRect(ctx, rect.x, rect.y + yOff, rect.w, rect.h, '#1d1414');
+    pxRect(ctx, rect.x + 2, rect.y + 2 + yOff, rect.w - 4, rect.h - 4, '#eef6fc');
+    pxRect(ctx, rect.x + 3, rect.y + 3 + yOff, rect.w - 6, rect.h - 6, bg);
+    pxRect(ctx, rect.x + 3, rect.y + 3 + yOff, rect.w - 6, 3, hi);
+
+    const cx = rect.x + Math.floor(rect.w / 2);
+    const cy = rect.y + Math.floor(rect.h / 2) + yOff;
+    ctx.fillStyle = '#ffffff';
+
+    if (type === 'pause') {
+      pxRect(ctx, cx - 5, cy - 5, 3, 10, '#ffffff');
+      pxRect(ctx, cx + 2, cy - 5, 3, 10, '#ffffff');
+    } else if (type === 'sfx') {
+      pxRect(ctx, cx - 6, cy - 2, 3, 4, '#ffffff');
+      pxRect(ctx, cx - 3, cy - 5, 3, 10, '#ffffff');
+      if (active !== false) {
+        pxRect(ctx, cx + 2, cy - 3, 2, 6, '#ffe478');
+        pxRect(ctx, cx + 5, cy - 5, 2, 10, '#ffe478');
+      } else {
+        pxRect(ctx, cx + 1, cy - 4, 2, 2, '#ff6b75');
+        pxRect(ctx, cx + 5, cy - 4, 2, 2, '#ff6b75');
+        pxRect(ctx, cx + 3, cy - 2, 2, 4, '#ff6b75');
+        pxRect(ctx, cx + 1, cy + 2, 2, 2, '#ff6b75');
+        pxRect(ctx, cx + 5, cy + 2, 2, 2, '#ff6b75');
+      }
+    } else if (type === 'music') {
+      // Crisp double eighth-note icon
+      pxRect(ctx, cx - 3, cy - 6, 8, 2, '#ffe478');
+      pxRect(ctx, cx - 3, cy - 4, 2, 7, '#ffffff');
+      pxRect(ctx, cx + 3, cy - 4, 2, 6, '#ffffff');
+      pxRect(ctx, cx - 6, cy + 2, 4, 3, '#ffffff');
+      pxRect(ctx, cx + 1, cy + 1, 4, 3, '#ffffff');
+      if (active === false) {
+        ctx.fillStyle = '#ff5964';
+        for (let i = -5; i <= 5; i++) {
+          ctx.fillRect(cx + i, cy + i, 2, 2);
+        }
+      }
+    } else if (type === 'theme-day') {
+      // Crisp bright pixel sun
+      pxRect(ctx, cx - 3, cy - 3, 6, 6, '#ffe066');
+      pxRect(ctx, cx - 1, cy - 6, 2, 2, '#ffe066');
+      pxRect(ctx, cx - 1, cy + 4, 2, 2, '#ffe066');
+      pxRect(ctx, cx - 6, cy - 1, 2, 2, '#ffe066');
+      pxRect(ctx, cx + 4, cy - 1, 2, 2, '#ffe066');
+    } else if (type === 'theme-night') {
+      // Crescent moon
+      pxRect(ctx, cx - 3, cy - 5, 6, 10, '#fff3b8');
+      pxRect(ctx, cx - 5, cy - 3, 8, 6, '#fff3b8');
+      pxRect(ctx, cx, cy - 4, 5, 7, bg);
+      pxRect(ctx, cx + 4, cy - 5, 2, 2, '#ffffff');
+    } else if (type === 'skin') {
+      // Little bird silhouette colored with current skin
+      const sk = active || HB.SKINS[0];
+      pxRect(ctx, cx - 5, cy - 2, 9, 6, sk.bodyMain);
+      pxRect(ctx, cx - 4, cy - 3, 7, 2, sk.bodyLight);
+      pxRect(ctx, cx + 3, cy + 0, 3, 2, sk.beakTop);
+      pxRect(ctx, cx - 3, cy - 6, 6, 3, sk.hatMain);
+      pxRect(ctx, cx - 4, cy - 4, 8, 2, '#ffffff');
+      pxRect(ctx, cx + 1, cy - 1, 2, 2, '#231815');
+    }
+  }
+
+  // Animated festive Tap / Click tutorial icon for READY screen
+  function drawTapHint(ctx, cx, cy, t) {
+    const pulse = Math.sin(t * 6.5);
+    const pressDown = pulse > 0.25 ? 2 : 0;
+
+    // Expanding frost ring when tapping
+    if (pulse > 0.15) {
+      const r = 8 + (pulse - 0.15) * 14;
+      ctx.strokeStyle = `rgba(255, 255, 255, ${Math.max(0, 0.85 - (pulse - 0.15) * 0.9)})`;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(cx, cy - 10, r, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // Pixel mitten hand icon
+    const hx = Math.round(cx - 7);
+    const hy = Math.round(cy - 6 + pressDown);
+    pxRect(ctx, hx + 4, hy - 8, 6, 12, '#241612');
+    pxRect(ctx, hx + 5, hy - 7, 4, 10, '#fff5eb');
+    pxRect(ctx, hx, hy + 2, 16, 14, '#241612');
+    pxRect(ctx, hx + 2, hy + 4, 12, 10, '#d92638'); // Cozy red Santa mitten!
+    pxRect(ctx, hx + 1, hy + 13, 14, 5, '#241612');
+    pxRect(ctx, hx + 2, hy + 14, 12, 3, '#ffffff'); // Fluffy cuff
+
+    // Small crisp "TAP" badge
+    global.HBFont.drawText(ctx, 'TAP', cx, cy + 20, {
+      scale: 2,
+      align: 'center',
+      fill: '#ffffff',
+      outline: '#241612',
+      outlineSize: 1
+    });
+  }
+
+  // Festive wood & snow-capped Score Card panel (GAME OVER)
+  function drawScoreCard(ctx, x, y, w, h) {
+    // Card shadow
+    pxRect(ctx, x + 2, y + 4, w, h, 'rgba(0,0,0,0.4)');
+    // Outer dark border
+    pxRect(ctx, x, y, w, h, '#2c1914');
+    // Warm golden outer trim
+    pxRect(ctx, x + 2, y + 2, w - 4, h - 4, '#d9a441');
+    // Inner parchment-cream panel (authentic warm Flappy Bird card!)
+    pxRect(ctx, x + 5, y + 5, w - 10, h - 10, '#f4e3b8');
+    // Inner subtle frame shadow
+    pxRect(ctx, x + 5, y + 5, w - 10, 2, '#fff5d9');
+    pxRect(ctx, x + 5, y + h - 8, w - 10, 3, '#d6bf8d');
+
+    // Snow draped cleanly over top corners of card with crisp soft shade
+    pxRect(ctx, x + 2, y - 2, 36, 2, '#2c1914');
+    pxRect(ctx, x + 3, y - 1, 34, 4, '#ffffff');
+    pxRect(ctx, x + 6, y + 2, 16, 2, '#cfe5f5');
+    pxRect(ctx, x + 26, y + 2, 8, 1, '#cfe5f5');
+    pxRect(ctx, x + w - 38, y - 2, 36, 2, '#2c1914');
+    pxRect(ctx, x + w - 37, y - 1, 34, 4, '#ffffff');
+    pxRect(ctx, x + w - 28, y + 2, 16, 2, '#cfe5f5');
+    pxRect(ctx, x + w - 10, y + 2, 6, 1, '#cfe5f5');
+
+    // Tiny decorative holly cluster at top center
+    const hx = x + Math.floor(w / 2);
+    pxRect(ctx, hx - 9, y + 1, 6, 3, '#1f7a46');
+    pxRect(ctx, hx + 3, y + 1, 6, 3, '#1f7a46');
+    pxRect(ctx, hx - 3, y, 3, 3, '#d92638');
+    pxRect(ctx, hx + 1, y, 3, 3, '#d92638');
+    pxRect(ctx, hx - 1, y + 2, 3, 3, '#b81a28');
+  }
+
+  // Build & cache all sprites once
+  class SpriteBank {
+    constructor() {
+      this.bgDay = createBackground('day');
+      this.bgNight = createBackground('night');
+      this.ground = createGroundTile();
+      this.pipeTop = createPipeSprite(true);
+      this.pipeBottom = createPipeSprite(false);
+      this.medals = {
+        bronze: createMedal('bronze'),
+        silver: createMedal('silver'),
+        gold: createMedal('gold'),
+        platinum: createMedal('platinum')
+      };
+      this.birds = {};
+      for (let s = 0; s < HB.SKINS.length; s++) {
+        const skin = HB.SKINS[s];
+        this.birds[skin.id] = [
+          createBirdFrame(skin, 0),
+          createBirdFrame(skin, 1),
+          createBirdFrame(skin, 2)
+        ];
+      }
+      this.drawButton = drawButton;
+      this.drawIconButton = drawIconButton;
+      this.drawTapHint = drawTapHint;
+      this.drawScoreCard = drawScoreCard;
+    }
+  }
+
+  global.HBSprites = new SpriteBank();
+})(window);
+
+
+/* === game.js === */
+/* Happy Bird — Exact-Physics Flappy Bird Engine with Christmas Magic */
+(function (global) {
+  'use strict';
+
+  const HB = global.HB;
+  const Font = global.HBFont;
+  const Sound = global.HBSound;
+  const Sprites = global.HBSprites;
+
+  const canvas = document.getElementById('game-canvas');
+  const ctx = canvas.getContext('2d', { alpha: false });
+  const srStatus = document.getElementById('sr-status');
+
+  // --- Safe LocalStorage helpers ---
+  function readStorage(key, fallback) {
+    try {
+      const v = localStorage.getItem(key);
+      return v === null ? fallback : v;
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  function writeStorage(key, val) {
+    try {
+      localStorage.setItem(key, String(val));
+    } catch (e) {
+      // ignore private browsing errors
+    }
+  }
+
+  // --- Game state ---
+  let state = HB.STATE.TITLE;
+  let score = 0;
+  let bestScore = parseInt(readStorage(HB.STORAGE.BEST, '0'), 10) || 0;
+  let isNewBest = false;
+  let theme = readStorage(HB.STORAGE.THEME, 'night'); // 'day' or 'night'
+  if (theme !== 'day' && theme !== 'night') theme = 'night';
+  let skinIndex = parseInt(readStorage(HB.STORAGE.SKIN, '0'), 10) || 0;
+  if (skinIndex < 0 || skinIndex >= HB.SKINS.length) skinIndex = 0;
+  let sfxOn = readStorage(HB.STORAGE.SFX, '1') !== '0';
+  let musicOn = readStorage(HB.STORAGE.MUSIC, '1') !== '0';
+
+  Sound.setSfx(sfxOn);
+  Sound.setMusic(musicOn);
+
+  // Sync page backdrop theme
+  function applyBodyTheme() {
+    document.body.classList.toggle('theme-day', theme === 'day');
+  }
+  applyBodyTheme();
+
+  // Bird entity
+  const bird = {
+    x: Math.round(HB.WIDTH / 2),
+    y: HB.BIRD_TITLE_Y,
+    vy: 0,
+    rot: 0,
+    wingPhase: 0,
+    flapBoostTimer: 0
+  };
+
+  // World scroll & timing
+  let groundX = 0;
+  let pipes = [];
+  let pipeSpawnDist = 0;
+  let worldTime = 0;
+  let flashAlpha = 0;
+  let shakeTime = 0;
+  let shakeMag = 0;
+  let dieSoundTimer = -1;
+  let deathSettleTimer = 0;
+  let gameOverTime = 0;
+  let scoreCountDisplay = 0;
+  let fanfarePlayed = false;
+  let scorePopTimer = 0;
+
+  // UI pressed tracking
+  let activePressBtn = null;
+
+  // Particles: falling snow, chimney smoke, flap/score sparkles
+  const snowflakes = [];
+  const sparkles = [];
+  const smokes = [];
+  let smokeSpawnTimer = 0;
+
+  // Seed ambient snowflakes
+  for (let i = 0; i < 42; i++) {
+    snowflakes.push({
+      x: Math.random() * HB.WIDTH,
+      y: Math.random() * HB.GROUND_Y,
+      size: i % 5 === 0 ? 2 : 1,
+      vy: 16 + Math.random() * 24,
+      vx: -8 - Math.random() * 14,
+      wobble: Math.random() * Math.PI * 2,
+      alpha: 0.45 + Math.random() * 0.5
+    });
+  }
+
+  // Night twinkle star coords
+  const twinkleStars = [
+    [20, 28, 0.4], [82, 22, 1.9], [148, 30, 3.1], [202, 24, 0.9],
+    [116, 62, 2.4], [268, 42, 4.0], [36, 98, 1.2], [178, 54, 5.1]
+  ];
+
+  // --- Accessibility announcer ---
+  function announce(msg) {
+    if (srStatus) srStatus.textContent = msg;
+  }
+
+  // --- Responsive High-DPI Pixel Canvas Sizing ---
+  let viewScale = 1;
+
+  function resizeCanvas() {
+    const ww = window.innerWidth;
+    const wh = window.innerHeight;
+    const isDesktopFramed = ww >= 540 && wh >= 580;
+
+    const availW = isDesktopFramed ? ww - 24 : ww;
+    const availH = isDesktopFramed ? wh - 48 : wh;
+
+    // Fit 288:512 exact aspect ratio cleanly inside viewport
+    const scaleW = availW / HB.WIDTH;
+    const scaleH = availH / HB.HEIGHT;
+    viewScale = Math.min(scaleW, scaleH);
+
+    // On crisp large displays, allow smooth clean upscale while keeping logical 288x512 backing pixel buffer
+    const displayW = Math.max(144, Math.floor(HB.WIDTH * viewScale));
+    const displayH = Math.max(256, Math.floor(HB.HEIGHT * viewScale));
+
+    canvas.style.width = `${displayW}px`;
+    canvas.style.height = `${displayH}px`;
+
+    // Use exact integer DPR backing scale (min 2x for razor crisp pixel scaling on mobile/desktop!)
+    const dpr = Math.min(3, Math.max(2, Math.round(window.devicePixelRatio || 2)));
+    canvas.width = HB.WIDTH * dpr;
+    canvas.height = HB.HEIGHT * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.imageSmoothingEnabled = false;
+  }
+
+  window.addEventListener('resize', resizeCanvas);
+  window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 80));
+  resizeCanvas();
+
+  // Convert client pointer coords to logical 288x512 game coords
+  function toLogicalCoords(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    const x = ((clientX - rect.left) / rect.width) * HB.WIDTH;
+    const y = ((clientY - rect.top) / rect.height) * HB.HEIGHT;
+    return { x, y };
+  }
+
+  function pointInRect(px, py, r) {
+    return px >= r.x && px <= r.x + r.w && py >= r.y && py <= r.y + r.h;
+  }
+
+  // --- Particle Spawners ---
+  function spawnFlapPuff(x, y) {
+    for (let i = 0; i < 6; i++) {
+      sparkles.push({
+        x: x - 6 + (Math.random() - 0.5) * 10,
+        y: y + 6 + (Math.random() - 0.5) * 4,
+        vx: -24 - Math.random() * 28,
+        vy: 18 + Math.random() * 34,
+        life: 0.25 + Math.random() * 0.18,
+        maxLife: 0.43,
+        size: Math.random() > 0.4 ? 2 : 1,
+        color: i % 2 === 0 ? '#ffffff' : '#d8f1ff'
+      });
+    }
+  }
+
+  function spawnScoreSparkle(x, y) {
+    const cols = ['#ffe478', '#ffffff', '#ff9aa2', '#7ef2b5'];
+    for (let i = 0; i < 10; i++) {
+      const ang = (i / 10) * Math.PI * 2 + Math.random() * 0.3;
+      const spd = 28 + Math.random() * 42;
+      sparkles.push({
+        x,
+        y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 12,
+        life: 0.42 + Math.random() * 0.18,
+        maxLife: 0.6,
+        size: i % 2 === 0 ? 2 : 1,
+        color: cols[i % cols.length]
+      });
+    }
+  }
+
+  function spawnSnowCrashPuff(x, y) {
+    for (let i = 0; i < 16; i++) {
+      const ang = -Math.PI * Math.random();
+      const spd = 28 + Math.random() * 72;
+      sparkles.push({
+        x: x + (Math.random() - 0.5) * 14,
+        y: y + (Math.random() - 0.5) * 6,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 14,
+        life: 0.36 + Math.random() * 0.28,
+        maxLife: 0.64,
+        size: i % 3 === 0 ? 3 : 2,
+        color: i % 4 === 0 ? '#d2e8f7' : '#ffffff'
+      });
+    }
+  }
+
+  // --- Pipe spawning ---
+  function spawnPipe(xPos) {
+    const range = HB.PIPE_MAX_GAP_Y - HB.PIPE_MIN_GAP_Y;
+    const gapTopY = Math.round(HB.PIPE_MIN_GAP_Y + Math.random() * range);
+    pipes.push({
+      x: xPos,
+      gapTopY,
+      scored: false
+    });
+  }
+
+  // --- State transitions ---
+  function goToTitle() {
+    state = HB.STATE.TITLE;
+    pipes = [];
+    score = 0;
+    bird.x = Math.round(HB.WIDTH / 2);
+    bird.y = HB.BIRD_TITLE_Y;
+    bird.vy = 0;
+    bird.rot = 0;
+    flashAlpha = 0;
+    shakeTime = 0;
+    dieSoundTimer = -1;
+    announce('Happy Bird title screen. Press Space or Play to begin.');
+  }
+
+  function startReady() {
+    Sound.init();
+    if (musicOn) Sound.startMusic();
+    state = HB.STATE.READY;
+    score = 0;
+    isNewBest = false;
+    fanfarePlayed = false;
+    scoreCountDisplay = 0;
+    pipes = [];
+    pipeSpawnDist = 0;
+    bird.x = HB.BIRD_X;
+    bird.y = HB.BIRD_START_Y;
+    bird.vy = 0;
+    bird.rot = 0;
+    bird.wingPhase = 0;
+    bird.flapBoostTimer = 0;
+    flashAlpha = 0;
+    shakeTime = 0;
+    dieSoundTimer = -1;
+    deathSettleTimer = 0;
+    gameOverTime = 0;
+    announce('Get ready! Tap or press Space to flap.');
+  }
+
+  function triggerFlap() {
+    if (state === HB.STATE.READY) {
+      state = HB.STATE.PLAYING;
+      spawnPipe(HB.PIPE_FIRST_X);
+      pipeSpawnDist = 0;
+      announce('Game started.');
+    }
+    if (state !== HB.STATE.PLAYING) return;
+
+    // Exact original hard velocity override!
+    bird.vy = HB.FLAP_VELOCITY;
+    bird.flapBoostTimer = 0.22;
+    Sound.playFlap();
+    spawnFlapPuff(bird.x, bird.y);
+  }
+
+  function triggerDeath(hitGround) {
+    if (state === HB.STATE.DYING || state === HB.STATE.GAME_OVER) return;
+    state = HB.STATE.DYING;
+    flashAlpha = 0.92;
+    shakeTime = 0.2;
+    shakeMag = hitGround ? 3.5 : 4.5;
+    deathSettleTimer = 0;
+
+    Sound.playHit();
+    spawnSnowCrashPuff(bird.x, hitGround ? HB.GROUND_Y - 2 : bird.y);
+
+    if (!hitGround) {
+      // Classic short delay before falling whistle!
+      dieSoundTimer = 0.16;
+      bird.vy = Math.max(bird.vy, -75);
+    } else {
+      bird.y = HB.GROUND_Y - HB.HITBOX_H / 2;
+      bird.vy = 0;
+      bird.rot = HB.ROT_DOWN;
+      dieSoundTimer = -1;
+    }
+
+    if (score > bestScore) {
+      bestScore = score;
+      isNewBest = true;
+      writeStorage(HB.STORAGE.BEST, bestScore);
+    }
+  }
+
+  function enterGameOver() {
+    state = HB.STATE.GAME_OVER;
+    gameOverTime = 0;
+    scoreCountDisplay = 0;
+    fanfarePlayed = false;
+    announce(`Game over. Score ${score}. Best ${bestScore}.`);
+  }
+
+  function togglePause() {
+    if (state === HB.STATE.PLAYING) {
+      state = HB.STATE.PAUSED;
+      Sound.playClick();
+      announce('Paused.');
+    } else if (state === HB.STATE.PAUSED) {
+      state = HB.STATE.PLAYING;
+      Sound.playClick();
+      announce('Resumed.');
+    }
+  }
+
+  function toggleSfx() {
+    sfxOn = !sfxOn;
+    Sound.setSfx(sfxOn);
+    writeStorage(HB.STORAGE.SFX, sfxOn ? '1' : '0');
+    if (sfxOn) Sound.playClick();
+  }
+
+  function toggleMusic() {
+    musicOn = !musicOn;
+    Sound.setMusic(musicOn);
+    writeStorage(HB.STORAGE.MUSIC, musicOn ? '1' : '0');
+    if (sfxOn) Sound.playClick();
+  }
+
+  function toggleTheme() {
+    theme = theme === 'night' ? 'day' : 'night';
+    writeStorage(HB.STORAGE.THEME, theme);
+    applyBodyTheme();
+    if (sfxOn) Sound.playClick();
+  }
+
+  function cycleSkin() {
+    skinIndex = (skinIndex + 1) % HB.SKINS.length;
+    writeStorage(HB.STORAGE.SKIN, skinIndex);
+    if (sfxOn) Sound.playFlap();
+  }
+
+  // --- Collision check (exact forgiving inset AABB) ---
+  function checkCollisions() {
+    const halfW = HB.HITBOX_W / 2;
+    const halfH = HB.HITBOX_H / 2;
+    const bLeft = bird.x - halfW;
+    const bRight = bird.x + halfW;
+    const bTop = bird.y - halfH;
+    const bBot = bird.y + halfH;
+
+    // Ground collision
+    if (bBot >= HB.GROUND_Y) {
+      triggerDeath(true);
+      return;
+    }
+
+    // Pipe collisions
+    for (let i = 0; i < pipes.length; i++) {
+      const p = pipes[i];
+      const pLeft = p.x;
+      const pRight = p.x + HB.PIPE_WIDTH;
+      if (bRight > pLeft && bLeft < pRight) {
+        if (bTop < p.gapTopY || bBot > p.gapTopY + HB.PIPE_GAP) {
+          triggerDeath(false);
+          return;
+        }
+      }
+    }
+  }
+
+  // --- Fixed-timestep simulation update ---
+  function updateFixed(dt) {
+    worldTime += dt;
+
+    // Flash decay
+    if (flashAlpha > 0) {
+      flashAlpha = Math.max(0, flashAlpha - dt * 5.2);
+    }
+
+    // Micro camera shake decay
+    if (shakeTime > 0) {
+      shakeTime = Math.max(0, shakeTime - dt);
+    }
+
+    // Score pop bounce decay
+    if (scorePopTimer > 0) {
+      scorePopTimer = Math.max(0, scorePopTimer - dt);
+    }
+
+    // Delayed falling whistle SFX
+    if (dieSoundTimer >= 0) {
+      dieSoundTimer -= dt;
+      if (dieSoundTimer < 0) {
+        Sound.playDie();
+      }
+    }
+
+    // Ambient falling snow updates in all non-paused states
+    if (state !== HB.STATE.PAUSED) {
+      const windExtra = (state === HB.STATE.PLAYING || state === HB.STATE.READY || state === HB.STATE.TITLE) ? -22 : 0;
+      for (let i = 0; i < snowflakes.length; i++) {
+        const f = snowflakes[i];
+        f.wobble += dt * 1.8;
+        f.x += (f.vx + windExtra + Math.sin(f.wobble) * 10) * dt;
+        f.y += f.vy * dt;
+        if (f.y > HB.GROUND_Y) {
+          f.y = -4;
+          f.x = Math.random() * (HB.WIDTH + 30);
+        }
+        if (f.x < -8) {
+          f.x = HB.WIDTH + 6;
+        }
+      }
+
+      // Cozy village chimney smoke puffs
+      smokeSpawnTimer -= dt;
+      if (smokeSpawnTimer <= 0) {
+        smokeSpawnTimer = 0.36;
+        const chimneys = [11, 43, 73, 149, 219, 259];
+        const cx = chimneys[Math.floor(Math.random() * chimneys.length)];
+        smokes.push({
+          x: cx,
+          y: HB.GROUND_Y - 46 - Math.random() * 8,
+          vx: -10 - Math.random() * 6,
+          vy: -12 - Math.random() * 6,
+          life: 1.5,
+          maxLife: 1.5,
+          r: 2
+        });
+      }
+      for (let i = smokes.length - 1; i >= 0; i--) {
+        const s = smokes[i];
+        s.x += s.vx * dt;
+        s.y += s.vy * dt;
+        s.life -= dt;
+        s.r += dt * 1.8;
+        if (s.life <= 0) smokes.splice(i, 1);
+      }
+
+      // Sparkle particles
+      for (let i = sparkles.length - 1; i >= 0; i--) {
+        const p = sparkles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy += 120 * dt;
+        p.life -= dt;
+        if (p.life <= 0) sparkles.splice(i, 1);
+      }
+    }
+
+    if (state === HB.STATE.PAUSED) return;
+
+    // Ground scroll (stops on death/game over, exact 120 px/s otherwise!)
+    if (state === HB.STATE.TITLE || state === HB.STATE.READY || state === HB.STATE.PLAYING) {
+      groundX = (groundX - HB.SCROLL_SPEED * dt) % HB.GROUND_TILE_W;
+    }
+
+    if (state === HB.STATE.TITLE) {
+      bird.y = HB.BIRD_TITLE_Y + Math.sin(worldTime * 4.4) * 6;
+      bird.rot = Math.sin(worldTime * 4.4) * 0.08;
+      bird.wingPhase += dt * 10;
+      return;
+    }
+
+    if (state === HB.STATE.READY) {
+      bird.y = HB.BIRD_START_Y + Math.sin(worldTime * 4.8) * 6;
+      bird.rot = 0;
+      bird.wingPhase += dt * 11;
+      return;
+    }
+
+    if (state === HB.STATE.PLAYING) {
+      // Exact classic Flappy Bird vertical physics
+      bird.vy += HB.GRAVITY * dt;
+      if (bird.vy > HB.MAX_FALL_VEL) bird.vy = HB.MAX_FALL_VEL;
+      bird.y += bird.vy * dt;
+
+      // Soft top ceiling clamp (prevents flying over pipes)
+      if (bird.y < HB.CEILING_Y) {
+        bird.y = HB.CEILING_Y;
+        if (bird.vy < 0) bird.vy = 0;
+      }
+
+      // Rotation curve
+      if (bird.flapBoostTimer > 0) bird.flapBoostTimer -= dt;
+      if (bird.vy < HB.ROT_FALL_THRESHOLD || bird.flapBoostTimer > 0) {
+        bird.rot += (HB.ROT_UP - bird.rot) * Math.min(1, HB.ROT_UP_SPEED * dt);
+      } else {
+        const diveTarget = Math.min(HB.ROT_DOWN, HB.ROT_UP + ((bird.vy - HB.ROT_FALL_THRESHOLD) / (HB.MAX_FALL_VEL - HB.ROT_FALL_THRESHOLD)) * (HB.ROT_DOWN - HB.ROT_UP) * 1.35);
+        bird.rot += (diveTarget - bird.rot) * Math.min(1, HB.ROT_DOWN_SPEED * dt);
+      }
+
+      // Wing animation (flutters rapidly while rising/level, tucks when diving steeply!)
+      if (bird.rot < 0.78) {
+        bird.wingPhase += dt * (bird.vy < 0 ? 18 : 11);
+      } else {
+        bird.wingPhase = 1; // mid-wing tucked in dive
+      }
+
+      // Scroll pipes left at exact 120 px/s
+      for (let i = pipes.length - 1; i >= 0; i--) {
+        const p = pipes[i];
+        p.x -= HB.SCROLL_SPEED * dt;
+
+        // Exact score trigger passing pipe center
+        if (!p.scored && p.x + HB.PIPE_WIDTH / 2 < bird.x) {
+          p.scored = true;
+          score++;
+          scorePopTimer = 0.18;
+          Sound.playScore();
+          spawnScoreSparkle(bird.x + 8, bird.y - 10);
+        }
+
+        if (p.x + HB.PIPE_WIDTH < -12) {
+          pipes.splice(i, 1);
+        }
+      }
+
+      // Spawn next pipe pair at exact horizontal spacing
+      pipeSpawnDist += HB.SCROLL_SPEED * dt;
+      if (pipeSpawnDist >= HB.PIPE_SPACING) {
+        pipeSpawnDist -= HB.PIPE_SPACING;
+        spawnPipe(pipes.length ? pipes[pipes.length - 1].x + HB.PIPE_SPACING : HB.PIPE_FIRST_X);
+      }
+
+      checkCollisions();
+      return;
+    }
+
+    if (state === HB.STATE.DYING) {
+      // Bird tumbles straight down nose-first into the snowy ground
+      const groundStopY = HB.GROUND_Y - HB.HITBOX_H / 2;
+      if (bird.y < groundStopY) {
+        bird.vy += HB.GRAVITY * 1.15 * dt;
+        if (bird.vy > HB.MAX_FALL_VEL * 1.1) bird.vy = HB.MAX_FALL_VEL * 1.1;
+        bird.y += bird.vy * dt;
+        bird.rot += (HB.ROT_DOWN - bird.rot) * Math.min(1, 9.0 * dt);
+        if (bird.y >= groundStopY) {
+          bird.y = groundStopY;
+          bird.rot = HB.ROT_DOWN;
+          spawnSnowCrashPuff(bird.x, HB.GROUND_Y - 2);
+          shakeTime = 0.12;
+          shakeMag = 2.5;
+        }
+      } else {
+        deathSettleTimer += dt;
+        if (deathSettleTimer >= 0.34) {
+          enterGameOver();
+        }
+      }
+      return;
+    }
+
+    if (state === HB.STATE.GAME_OVER) {
+      gameOverTime += dt;
+      // Smooth animated score count-up on the card
+      const countDelay = 0.32;
+      if (gameOverTime > countDelay) {
+        const countDur = Math.min(0.65, Math.max(0.22, score * 0.032));
+        const progress = Math.min(1, (gameOverTime - countDelay) / countDur);
+        scoreCountDisplay = Math.round(score * progress);
+        if (progress >= 1 && !fanfarePlayed && (isNewBest || getMedal(score))) {
+          fanfarePlayed = true;
+          Sound.playFanfare();
+        }
+      }
+    }
+  }
+
+  function getMedal(sc) {
+    for (let i = 0; i < HB.MEDALS.length; i++) {
+      if (sc >= HB.MEDALS[i].min) return HB.MEDALS[i];
+    }
+    return null;
+  }
+
+  // --- Render helpers ---
+  function drawBird() {
+    const skin = HB.SKINS[skinIndex] || HB.SKINS[0];
+    const frames = Sprites.birds[skin.id];
+    // Classic 4-step ping-pong cycle: up -> mid -> down -> mid
+    const seq = [0, 1, 2, 1];
+    const idx = state === HB.STATE.DYING || state === HB.STATE.GAME_OVER
+      ? 1
+      : seq[Math.floor(bird.wingPhase) % seq.length];
+    const sprite = frames[idx];
+
+    ctx.save();
+    ctx.translate(Math.round(bird.x), Math.round(bird.y));
+    ctx.rotate(bird.rot);
+    // Body center inside 52x44 canvas is (26, 25)
+    ctx.drawImage(sprite, -26, -25);
+    ctx.restore();
+  }
+
+  function drawTitleLogo() {
+    const bob = Math.round(Math.sin(worldTime * 3.1) * 3);
+    const cx = Math.floor(HB.WIDTH / 2);
+    const y = 58 + bob;
+
+    // Festive subtle dark shadow ribbon glow
+    Font.drawText(ctx, 'HAPPY', cx, y, {
+      scale: 5,
+      spacing: 1,
+      align: 'center',
+      gradientTop: '#fff3a8',
+      gradientBottom: '#f2b824',
+      outline: '#2c1414',
+      outlineSize: 2,
+      shadow: 'rgba(0,0,0,0.42)',
+      shadowOffset: 3
+    });
+    Font.drawText(ctx, 'BIRD', cx, y + 42, {
+      scale: 5,
+      spacing: 2,
+      align: 'center',
+      gradientTop: '#ff707c',
+      gradientBottom: '#cf1928',
+      outline: '#2c1414',
+      outlineSize: 2,
+      shadow: 'rgba(0,0,0,0.42)',
+      shadowOffset: 3
+    });
+
+    // Snow caps resting atop the festive title text
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(cx - 68, y - 3, 18, 3);
+    ctx.fillRect(cx - 24, y - 3, 16, 3);
+    ctx.fillRect(cx + 34, y - 3, 18, 3);
+
+    // Subtle crisp subtitle pill
+    const pillW = 148;
+    const pillH = 16;
+    const px = cx - Math.floor(pillW / 2);
+    const py = y + 85;
+    ctx.fillStyle = 'rgba(20, 48, 38, 0.88)';
+    ctx.fillRect(px, py, pillW, pillH);
+    ctx.fillStyle = '#f8f5ef';
+    ctx.fillRect(px, py, pillW, 1);
+    ctx.fillRect(px, py + pillH - 1, pillW, 1);
+    Font.drawText(ctx, 'CHRISTMAS EDITION', cx, py + 5, {
+      scale: 1,
+      spacing: 1,
+      align: 'center',
+      fill: '#ffe478'
+    });
+  }
+
+  function render() {
+    ctx.save();
+
+    // Micro camera shake on impact
+    if (shakeTime > 0) {
+      const s = (shakeTime / 0.2) * shakeMag;
+      const dx = Math.round((Math.random() - 0.5) * 2 * s);
+      const dy = Math.round((Math.random() - 0.5) * 2 * s);
+      ctx.translate(dx, dy);
+    }
+
+    // 1. Sky + mountains + snowy village + pine forest
+    const bg = theme === 'day' ? Sprites.bgDay : Sprites.bgNight;
+    ctx.drawImage(bg, 0, 0);
+
+    // Animated star twinkles at night
+    if (theme === 'night') {
+      for (let i = 0; i < twinkleStars.length; i++) {
+        const [sx, sy, ph] = twinkleStars[i];
+        const a = 0.25 + 0.75 * Math.pow(0.5 + 0.5 * Math.sin(worldTime * 3.0 + ph), 2);
+        ctx.fillStyle = `rgba(255, 250, 215, ${a.toFixed(2)})`;
+        ctx.fillRect(sx - 1, sy, 3, 1);
+        ctx.fillRect(sx, sy - 1, 1, 3);
+      }
+    }
+
+    // Soft rising village chimney smoke
+    for (let i = 0; i < smokes.length; i++) {
+      const s = smokes[i];
+      const a = Math.max(0, (s.life / s.maxLife) * (theme === 'night' ? 0.28 : 0.42));
+      ctx.fillStyle = `rgba(245, 250, 255, ${a.toFixed(2)})`;
+      ctx.fillRect(Math.round(s.x), Math.round(s.y), Math.round(s.r), Math.round(s.r));
+    }
+
+    // 2. Candy-Cane Pipes
+    const pipeH = Sprites.pipeTop.height;
+    for (let i = 0; i < pipes.length; i++) {
+      const p = pipes[i];
+      const px = Math.round(p.x);
+      // Top pipe hangs down so its bottom edge aligns cleanly with gapTopY
+      ctx.drawImage(Sprites.pipeTop, px, Math.round(p.gapTopY - pipeH));
+      // Bottom pipe rises from gapTopY + PIPE_GAP down to ground
+      ctx.drawImage(Sprites.pipeBottom, px, Math.round(p.gapTopY + HB.PIPE_GAP));
+    }
+
+    // 3. Ambient Falling Pixel Snowflakes (behind UI/foreground ground lip!)
+    for (let i = 0; i < snowflakes.length; i++) {
+      const f = snowflakes[i];
+      ctx.fillStyle = `rgba(255, 255, 255, ${f.alpha.toFixed(2)})`;
+      ctx.fillRect(Math.round(f.x), Math.round(f.y), f.size, f.size);
+    }
+
+    // 4. Scrolling Snow & Gingerbread Ground Strip
+    const gxStart = Math.floor(groundX);
+    for (let x = gxStart; x < HB.WIDTH + HB.GROUND_TILE_W; x += HB.GROUND_TILE_W) {
+      ctx.drawImage(Sprites.ground, x, HB.GROUND_Y);
+    }
+
+    // 5. Bird (drawn after ground top so nose dive clips authentically into snow)
+    if (state !== HB.STATE.TITLE) {
+      drawBird();
+    }
+
+    // 6. Sparkle & snow puff particles
+    for (let i = 0; i < sparkles.length; i++) {
+      const p = sparkles[i];
+      ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
+    }
+    ctx.globalAlpha = 1;
+
+    // --- State UI Overlays ---
+    if (state === HB.STATE.TITLE) {
+      drawTitleLogo();
+      drawBird();
+
+      // Best score badge if > 0
+      if (bestScore > 0) {
+        Font.drawText(ctx, `BEST ${bestScore}`, HB.WIDTH / 2, 278, {
+          scale: 2,
+          align: 'center',
+          fill: '#ffe478',
+          outline: '#241612',
+          outlineSize: 1
+        });
+      }
+
+      // Main festive PLAY button
+      Sprites.drawButton(ctx, HB.UI.TITLE_PLAY, 'PLAY', {
+        fill: '#239456',
+        light: '#4ad484',
+        dark: '#145e36',
+        scale: 2,
+        pressed: activePressBtn === 'TITLE_PLAY'
+      });
+
+      // Tiny skin label under bird switcher icon
+      Sprites.drawIconButton(ctx, HB.UI.BTN_THEME, theme === 'day' ? 'theme-day' : 'theme-night', true, activePressBtn === 'BTN_THEME');
+      Sprites.drawIconButton(ctx, HB.UI.BTN_SKIN, 'skin', HB.SKINS[skinIndex], activePressBtn === 'BTN_SKIN');
+      Sprites.drawIconButton(ctx, HB.UI.BTN_MUSIC, 'music', musicOn, activePressBtn === 'BTN_MUSIC');
+      Sprites.drawIconButton(ctx, HB.UI.BTN_SFX, 'sfx', sfxOn, activePressBtn === 'BTN_SFX');
+
+      // Subtle footer badge on snowy ground
+      Font.drawText(ctx, 'EXACT CLASSIC PHYSICS', HB.WIDTH / 2, 464, {
+        scale: 1,
+        spacing: 1,
+        align: 'center',
+        fill: 'rgba(255,244,224,0.8)'
+      });
+    }
+
+    if (state === HB.STATE.READY) {
+      // Score 0 at top just like original
+      Font.drawBigNumber(ctx, score, HB.WIDTH / 2, 48, { scale: 3 });
+
+      Font.drawText(ctx, 'GET READY!', HB.WIDTH / 2, 128, {
+        scale: 3,
+        spacing: 1,
+        align: 'center',
+        gradientTop: '#fff3a8',
+        gradientBottom: '#f2b824',
+        outline: '#241612',
+        outlineSize: 2,
+        shadow: 'rgba(0,0,0,0.38)',
+        shadowOffset: 2
+      });
+
+      Sprites.drawTapHint(ctx, HB.WIDTH / 2 + 20, 260, worldTime);
+      Sprites.drawIconButton(ctx, HB.UI.BTN_THEME, theme === 'day' ? 'theme-day' : 'theme-night', true, activePressBtn === 'BTN_THEME');
+      Sprites.drawIconButton(ctx, HB.UI.BTN_MUSIC, 'music', musicOn, activePressBtn === 'BTN_MUSIC');
+      Sprites.drawIconButton(ctx, HB.UI.BTN_SFX, 'sfx', sfxOn, activePressBtn === 'BTN_SFX');
+    }
+
+    if (state === HB.STATE.PLAYING) {
+      // Subtle pop bounce on score increment
+      const popY = scorePopTimer > 0 ? -Math.round((scorePopTimer / 0.18) * 5) : 0;
+      Font.drawBigNumber(ctx, score, HB.WIDTH / 2, 48 + popY, { scale: 3 });
+
+      Sprites.drawIconButton(ctx, HB.UI.BTN_PAUSE, 'pause', true, activePressBtn === 'BTN_PAUSE');
+      Sprites.drawIconButton(ctx, HB.UI.BTN_SFX, 'sfx', sfxOn, activePressBtn === 'BTN_SFX');
+    }
+
+    if (state === HB.STATE.PAUSED) {
+      // Current score faintly behind dim
+      Font.drawBigNumber(ctx, score, HB.WIDTH / 2, 48, { scale: 3 });
+      ctx.fillStyle = 'rgba(10, 20, 38, 0.56)';
+      ctx.fillRect(0, 0, HB.WIDTH, HB.HEIGHT);
+
+      Font.drawText(ctx, 'PAUSED', HB.WIDTH / 2, 166, {
+        scale: 4,
+        align: 'center',
+        fill: '#ffffff',
+        outline: '#241612',
+        outlineSize: 2,
+        shadow: 'rgba(0,0,0,0.4)',
+        shadowOffset: 2
+      });
+
+      Sprites.drawButton(ctx, HB.UI.PAUSE_RESUME, 'RESUME', {
+        fill: '#239456',
+        light: '#4ad484',
+        dark: '#145e36',
+        scale: 2,
+        pressed: activePressBtn === 'PAUSE_RESUME'
+      });
+      Sprites.drawButton(ctx, HB.UI.PAUSE_QUIT, 'MENU', {
+        fill: '#c92a3b',
+        light: '#f05c6b',
+        dark: '#851722',
+        scale: 2,
+        pressed: activePressBtn === 'PAUSE_QUIT'
+      });
+
+      Sprites.drawIconButton(ctx, HB.UI.BTN_MUSIC, 'music', musicOn, activePressBtn === 'BTN_MUSIC');
+      Sprites.drawIconButton(ctx, HB.UI.BTN_SFX, 'sfx', sfxOn, activePressBtn === 'BTN_SFX');
+    }
+
+    if (state === HB.STATE.GAME_OVER) {
+      // Classic banner slide-in
+      const bannerT = Math.min(1, gameOverTime / 0.28);
+      const bannerEase = 1 - Math.pow(1 - bannerT, 3);
+      const bannerY = Math.round(98 - (1 - bannerEase) * 26);
+
+      Font.drawText(ctx, 'GAME OVER', HB.WIDTH / 2, bannerY, {
+        scale: 4,
+        spacing: 1,
+        align: 'center',
+        gradientTop: '#ffdc73',
+        gradientBottom: '#f0941d',
+        outline: '#241612',
+        outlineSize: 2,
+        shadow: 'rgba(0,0,0,0.42)',
+        shadowOffset: 3
+      });
+
+      // Score card slide-up from bottom (iconic Flappy Bird feel!)
+      const cardT = Math.min(1, Math.max(0, (gameOverTime - 0.08) / 0.32));
+      const cardEase = 1 - Math.pow(1 - cardT, 3);
+      const cardTargetY = HB.UI.CARD.y;
+      const cardY = Math.round(cardTargetY + (1 - cardEase) * 320);
+
+      Sprites.drawScoreCard(ctx, HB.UI.CARD.x, cardY, HB.UI.CARD.w, HB.UI.CARD.h);
+
+      // Medal section (left)
+      Font.drawText(ctx, 'MEDAL', HB.UI.CARD.x + 48, cardY + 18, {
+        scale: 2,
+        align: 'center',
+        fill: '#b56e2e'
+      });
+      const slotX = HB.UI.CARD.x + 48;
+      const slotY = cardY + 62;
+      ctx.fillStyle = '#d1ba88';
+      ctx.beginPath();
+      ctx.arc(slotX, slotY, 22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#bfa671';
+      ctx.beginPath();
+      ctx.arc(slotX, slotY, 19, 0, Math.PI * 2);
+      ctx.fill();
+
+      const earnedMedal = getMedal(scoreCountDisplay === score ? score : 0);
+      if (earnedMedal && gameOverTime > 0.45) {
+        ctx.drawImage(Sprites.medals[earnedMedal.id], slotX - 22, slotY - 22);
+        // Sparkling gleam cycling over earned medal
+        const spark = Math.floor(worldTime * 4) % 4;
+        const offsets = [[-12, -10], [10, -8], [-8, 12], [11, 9]];
+        const [ox, oy] = offsets[spark];
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(slotX + ox - 2, slotY + oy, 5, 1);
+        ctx.fillRect(slotX + ox, slotY + oy - 2, 1, 5);
+        Font.drawText(ctx, earnedMedal.label, slotX, cardY + 94, {
+          scale: 1,
+          align: 'center',
+          fill: '#8a501f'
+        });
+      }
+
+      // Right side: SCORE & BEST
+      const rx = HB.UI.CARD.x + HB.UI.CARD.w - 20;
+      Font.drawText(ctx, 'SCORE', rx, cardY + 18, {
+        scale: 2,
+        align: 'right',
+        fill: '#b56e2e'
+      });
+      Font.drawBigNumber(ctx, scoreCountDisplay, rx, cardY + 36, {
+        scale: 2,
+        align: 'right',
+        fill: '#ffffff',
+        outline: '#241612',
+        shadow: null
+      });
+
+      Font.drawText(ctx, 'BEST', rx, cardY + 69, {
+        scale: 2,
+        align: 'right',
+        fill: '#b56e2e'
+      });
+      Font.drawBigNumber(ctx, bestScore, rx, cardY + 87, {
+        scale: 2,
+        align: 'right',
+        fill: '#ffffff',
+        outline: '#241612',
+        shadow: null
+      });
+
+      // Crisp flashing NEW badge!
+      if (isNewBest && gameOverTime > 0.35) {
+        const bx = rx - 82;
+        const by = cardY + 69;
+        ctx.fillStyle = '#241612';
+        ctx.fillRect(bx - 1, by - 1, 29, 13);
+        ctx.fillStyle = Math.floor(worldTime * 6) % 2 === 0 ? '#d92638' : '#ff4757';
+        ctx.fillRect(bx, by, 27, 11);
+        Font.drawText(ctx, 'NEW', bx + 13.5, by + 2, {
+          scale: 1,
+          align: 'center',
+          fill: '#ffffff'
+        });
+      }
+
+      // PLAY again button appears cleanly once card lands
+      if (gameOverTime >= 0.36) {
+        Sprites.drawButton(ctx, HB.UI.OVER_PLAY, 'PLAY', {
+          fill: '#239456',
+          light: '#4ad484',
+          dark: '#145e36',
+          scale: 2,
+          pressed: activePressBtn === 'OVER_PLAY'
+        });
+        Sprites.drawIconButton(ctx, HB.UI.BTN_THEME, theme === 'day' ? 'theme-day' : 'theme-night', true, activePressBtn === 'BTN_THEME');
+        Sprites.drawIconButton(ctx, HB.UI.BTN_MUSIC, 'music', musicOn, activePressBtn === 'BTN_MUSIC');
+        Sprites.drawIconButton(ctx, HB.UI.BTN_SFX, 'sfx', sfxOn, activePressBtn === 'BTN_SFX');
+      }
+    }
+
+    // Classic instant white hit flash on top of everything
+    if (flashAlpha > 0) {
+      ctx.fillStyle = `rgba(255, 255, 255, ${flashAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, HB.WIDTH, HB.HEIGHT);
+    }
+
+    ctx.restore();
+  }
+
+  // --- Input Handling (Instant Mobile Touch + Desktop Pointer + Keyboard) ---
+  function handleActionDown(clientX, clientY) {
+    Sound.init();
+    const { x, y } = toLogicalCoords(clientX, clientY);
+
+    if (state === HB.STATE.TITLE) {
+      if (pointInRect(x, y, HB.UI.BTN_SFX)) { activePressBtn = 'BTN_SFX'; toggleSfx(); return; }
+      if (pointInRect(x, y, HB.UI.BTN_MUSIC)) { activePressBtn = 'BTN_MUSIC'; toggleMusic(); return; }
+      if (pointInRect(x, y, HB.UI.BTN_THEME)) { activePressBtn = 'BTN_THEME'; toggleTheme(); return; }
+      if (pointInRect(x, y, HB.UI.BTN_SKIN)) { activePressBtn = 'BTN_SKIN'; cycleSkin(); return; }
+      if (pointInRect(x, y, HB.UI.TITLE_PLAY)) { activePressBtn = 'TITLE_PLAY'; Sound.playClick(); return; }
+      // Tapping bird on title screen cycles skin playfully!
+      if (Math.hypot(x - bird.x, y - bird.y) < 28) {
+        cycleSkin();
+        return;
+      }
+      return;
+    }
+
+    if (state === HB.STATE.READY) {
+      if (pointInRect(x, y, HB.UI.BTN_SFX)) { activePressBtn = 'BTN_SFX'; toggleSfx(); return; }
+      if (pointInRect(x, y, HB.UI.BTN_MUSIC)) { activePressBtn = 'BTN_MUSIC'; toggleMusic(); return; }
+      if (pointInRect(x, y, HB.UI.BTN_THEME)) { activePressBtn = 'BTN_THEME'; toggleTheme(); return; }
+      triggerFlap();
+      return;
+    }
+
+    if (state === HB.STATE.PLAYING) {
+      if (pointInRect(x, y, HB.UI.BTN_PAUSE)) { activePressBtn = 'BTN_PAUSE'; togglePause(); return; }
+      if (pointInRect(x, y, HB.UI.BTN_SFX)) { activePressBtn = 'BTN_SFX'; toggleSfx(); return; }
+      triggerFlap();
+      return;
+    }
+
+    if (state === HB.STATE.PAUSED) {
+      if (pointInRect(x, y, HB.UI.BTN_SFX)) { activePressBtn = 'BTN_SFX'; toggleSfx(); return; }
+      if (pointInRect(x, y, HB.UI.BTN_MUSIC)) { activePressBtn = 'BTN_MUSIC'; toggleMusic(); return; }
+      if (pointInRect(x, y, HB.UI.PAUSE_RESUME)) { activePressBtn = 'PAUSE_RESUME'; return; }
+      if (pointInRect(x, y, HB.UI.PAUSE_QUIT)) { activePressBtn = 'PAUSE_QUIT'; return; }
+      return;
+    }
+
+    if (state === HB.STATE.GAME_OVER && gameOverTime >= 0.36) {
+      if (pointInRect(x, y, HB.UI.BTN_SFX)) { activePressBtn = 'BTN_SFX'; toggleSfx(); return; }
+      if (pointInRect(x, y, HB.UI.BTN_MUSIC)) { activePressBtn = 'BTN_MUSIC'; toggleMusic(); return; }
+      if (pointInRect(x, y, HB.UI.BTN_THEME)) { activePressBtn = 'BTN_THEME'; toggleTheme(); return; }
+      if (pointInRect(x, y, HB.UI.OVER_PLAY)) { activePressBtn = 'OVER_PLAY'; Sound.playClick(); return; }
+    }
+  }
+
+  function handleActionUp(clientX, clientY) {
+    const btn = activePressBtn;
+    activePressBtn = null;
+    if (!btn) return;
+    const { x, y } = toLogicalCoords(clientX, clientY);
+
+    if (btn === 'TITLE_PLAY' && state === HB.STATE.TITLE && pointInRect(x, y, HB.UI.TITLE_PLAY)) {
+      startReady();
+    } else if (btn === 'OVER_PLAY' && state === HB.STATE.GAME_OVER && pointInRect(x, y, HB.UI.OVER_PLAY)) {
+      startReady();
+    } else if (btn === 'PAUSE_RESUME' && state === HB.STATE.PAUSED && pointInRect(x, y, HB.UI.PAUSE_RESUME)) {
+      togglePause();
+    } else if (btn === 'PAUSE_QUIT' && state === HB.STATE.PAUSED && pointInRect(x, y, HB.UI.PAUSE_QUIT)) {
+      Sound.playClick();
+      goToTitle();
+    }
+  }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    if (e.button !== undefined && e.button !== 0) return;
+    e.preventDefault();
+    handleActionDown(e.clientX, e.clientY);
+  }, { passive: false });
+
+  window.addEventListener('pointerup', (e) => {
+    if (activePressBtn) {
+      handleActionUp(e.clientX, e.clientY);
+    }
+  });
+
+  window.addEventListener('pointercancel', () => {
+    activePressBtn = null;
+  });
+
+  // Prevent iOS double-tap zoom & scroll bounce during frantic flapping
+  document.addEventListener('gesturestart', (e) => e.preventDefault());
+
+  // Desktop keyboard controls
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+      e.preventDefault();
+      if (e.repeat) return; // exact single-tap flap!
+      Sound.init();
+      if (state === HB.STATE.TITLE) {
+        Sound.playClick();
+        startReady();
+      } else if (state === HB.STATE.READY || state === HB.STATE.PLAYING) {
+        triggerFlap();
+      } else if (state === HB.STATE.GAME_OVER && gameOverTime >= 0.42) {
+        Sound.playClick();
+        startReady();
+      }
+      return;
+    }
+
+    if (e.code === 'Enter') {
+      e.preventDefault();
+      if (e.repeat) return;
+      Sound.init();
+      if (state === HB.STATE.TITLE) {
+        Sound.playClick();
+        startReady();
+      } else if (state === HB.STATE.GAME_OVER && gameOverTime >= 0.42) {
+        Sound.playClick();
+        startReady();
+      } else if (state === HB.STATE.PAUSED) {
+        togglePause();
+      }
+      return;
+    }
+
+    if (e.code === 'KeyP' || e.code === 'Escape') {
+      if (e.repeat) return;
+      if (state === HB.STATE.PLAYING || state === HB.STATE.PAUSED) {
+        e.preventDefault();
+        togglePause();
+      }
+      return;
+    }
+
+    if (e.code === 'KeyM') {
+      if (e.repeat) return;
+      const shouldEnable = !(sfxOn || musicOn);
+      sfxOn = shouldEnable;
+      musicOn = shouldEnable;
+      Sound.setSfx(sfxOn);
+      Sound.setMusic(musicOn);
+      writeStorage(HB.STORAGE.SFX, sfxOn ? '1' : '0');
+      writeStorage(HB.STORAGE.MUSIC, musicOn ? '1' : '0');
+      if (sfxOn) Sound.playClick();
+      return;
+    }
+  });
+
+  // Auto-pause cleanly when mobile app / tab goes into background
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && state === HB.STATE.PLAYING) {
+      state = HB.STATE.PAUSED;
+    }
+  });
+
+  // --- Main Loop (Fixed 60 Hz Physics Accumulator) ---
+  let lastTime = performance.now();
+  let accumulator = 0;
+
+  function loop(now) {
+    const frameDt = Math.min(HB.MAX_FRAME_DT, Math.max(0, (now - lastTime) / 1000));
+    lastTime = now;
+    accumulator += frameDt;
+
+    while (accumulator >= HB.FIXED_DT) {
+      updateFixed(HB.FIXED_DT);
+      accumulator -= HB.FIXED_DT;
+    }
+
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  requestAnimationFrame(loop);
+})(window);
+
+
+
+  </script>
+</body>
+</html>
