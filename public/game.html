@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -13,8 +12,6 @@
   <title>Happy Bird — Christmas Edition</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23183254'/%3E%3Crect x='7' y='13' width='16' height='11' rx='4' fill='%23ffd84d' stroke='%23231815' stroke-width='2'/%3E%3Crect x='21' y='17' width='6' height='4' rx='1' fill='%23ff7b29' stroke='%23231815' stroke-width='1.5'/%3E%3Ccircle cx='18' cy='16' r='2.5' fill='%23fff' stroke='%23231815' stroke-width='1'/%3E%3Ccircle cx='19' cy='16' r='1' fill='%23231815'/%3E%3Cpath d='M8 13 L15 5 L22 13 Z' fill='%23d92638' stroke='%23231815' stroke-width='1.5'/%3E%3Crect x='7' y='12' width='16' height='3' rx='1.5' fill='%23fff'/%3E%3Ccircle cx='15' cy='4.5' r='2.2' fill='%23fff'/%3E%3C/svg%3E" />
   <style>
-/* Happy Bird — Cozy Full-Viewport Responsive Styles (Mobile + Desktop) */
-
 :root {
   --bg-top: #0b182d;
   --bg-mid: #163056;
@@ -58,7 +55,6 @@ body {
   transition: background 0.45s ease;
 }
 
-/* Soft ambient winter backdrop for desktop sidebars */
 #snow-backdrop {
   position: fixed;
   inset: 0;
@@ -110,7 +106,6 @@ body {
   background: #142847;
 }
 
-/* Desktop framing: crisp rounded cabinet card with subtle warm holiday glow */
 @media (min-width: 540px) and (min-height: 580px) {
   #game-shell {
     padding: 12px 12px 32px;
@@ -169,7 +164,6 @@ body {
   white-space: nowrap;
   border: 0;
 }
-
   </style>
 </head>
 <body>
@@ -186,56 +180,48 @@ body {
 
   <script>
 /* === constants.js === */
-/* Happy Bird — Exact Classic Flappy Bird Constants & Christmas Config */
 (function (global) {
   'use strict';
 
   const HB = {};
 
-  // Logical coordinate system (exact original Flappy Bird 1x resolution)
   HB.WIDTH = 288;
   HB.HEIGHT = 512;
-  HB.GROUND_Y = 400; // Ground occupies y = 400..512 (height 112px)
+  HB.GROUND_Y = 400;
   HB.GROUND_HEIGHT = 112;
   HB.GROUND_TILE_W = 24;
 
-  // Fixed-timestep physics rate (60 Hz exact)
   HB.FIXED_DT = 1 / 60;
-  HB.MAX_FRAME_DT = 0.05; // Prevent spiral of death on tab switches
+  HB.MAX_FRAME_DT = 0.05;
 
-  // Exact classic Flappy Bird physics constants:
-  HB.GRAVITY = 1080;         // px/s² downward (0.30 px/tick² at 60 Hz)
-  HB.FLAP_VELOCITY = -312;   // px/s hard override on tap (-5.2 px/tick at 60 Hz)
-  HB.MAX_FALL_VEL = 420;     // px/s terminal dive velocity (+7.0 px/tick at 60 Hz)
-  HB.CEILING_Y = -12;        // Classic soft ceiling clamp so bird can't fly over pipes
+  HB.GRAVITY = 1080;
+  HB.FLAP_VELOCITY = -312;
+  HB.MAX_FALL_VEL = 420;
+  HB.CEILING_Y = -12;
 
-  // World scrolling & pipes (exact original rhythm)
-  HB.SCROLL_SPEED = 120;     // px/s (exact 2.0 px/tick at 60 Hz)
-  HB.PIPE_WIDTH = 52;        // Exact original pipe sprite width
-  HB.PIPE_CAP_H = 26;        // Exact original beveled pipe lip height
-  HB.PIPE_GAP = 100;         // Exact original vertical gap opening
-  HB.PIPE_SPACING = 160;     // Horizontal center-to-center pitch (~1.33s per pipe)
-  HB.PIPE_FIRST_X = HB.WIDTH + 96; // First pipe lead-in after leaving READY state
-  HB.PIPE_MIN_GAP_Y = 54;    // Highest allowed top of gap
-  HB.PIPE_MAX_GAP_Y = 246;   // Lowest allowed top of gap (bottom <= 346, leaving 54px pipe)
+  HB.SCROLL_SPEED = 120;
+  HB.PIPE_WIDTH = 52;
+  HB.PIPE_CAP_H = 26;
+  HB.PIPE_GAP = 100;
+  HB.PIPE_SPACING = 160;
+  HB.PIPE_FIRST_X = HB.WIDTH + 96;
+  HB.PIPE_MIN_GAP_Y = 54;
+  HB.PIPE_MAX_GAP_Y = 246;
 
-  // Bird layout & forgiving classic hitbox (Santa hat is purely decorative)
-  HB.BIRD_X = 82;            // Center X (~28.5% across screen)
-  HB.BIRD_START_Y = 212;     // Ready screen center Y
-  HB.BIRD_TITLE_Y = 216;     // Title screen hover center Y (clear of logo & hat)
-  HB.BIRD_SPRITE_W = 34;     // Classic 34x24 body sprite dimensions
+  HB.BIRD_X = 82;
+  HB.BIRD_START_Y = 212;
+  HB.BIRD_TITLE_Y = 216;
+  HB.BIRD_SPRITE_W = 34;
   HB.BIRD_SPRITE_H = 24;
-  HB.HITBOX_W = 24;          // Inset AABB (matches original forgiving collision box)
+  HB.HITBOX_W = 24;
   HB.HITBOX_H = 18;
 
-  // Rotation curve (classic crisp nose-up snap, steep nose-down dive)
-  HB.ROT_UP = -0.436332;     // -25 deg
-  HB.ROT_DOWN = Math.PI / 2; // +90 deg
-  HB.ROT_UP_SPEED = 14.0;    // rad/s snap upward
-  HB.ROT_DOWN_SPEED = 5.4;   // rad/s dive downward
-  HB.ROT_FALL_THRESHOLD = 165; // vy threshold where bird begins pitching nose-down
+  HB.ROT_UP = -0.436332;
+  HB.ROT_DOWN = Math.PI / 2;
+  HB.ROT_UP_SPEED = 14.0;
+  HB.ROT_DOWN_SPEED = 5.4;
+  HB.ROT_FALL_THRESHOLD = 165;
 
-  // Game states
   HB.STATE = {
     TITLE: 'TITLE',
     READY: 'READY',
@@ -245,7 +231,6 @@ body {
     GAME_OVER: 'GAME_OVER'
   };
 
-  // Classic medal thresholds
   HB.MEDALS = [
     { min: 40, id: 'platinum', label: 'PLATINUM' },
     { min: 30, id: 'gold', label: 'GOLD' },
@@ -253,7 +238,6 @@ body {
     { min: 10, id: 'bronze', label: 'BRONZE' }
   ];
 
-  // Festive bird skins (all share exact identical sprite geometry & hitbox!)
   HB.SKINS = [
     {
       id: 'gold',
@@ -314,7 +298,6 @@ body {
     }
   ];
 
-  // 50 US states in non-alphabetical order for every-25-point backdrop rewards
   HB.STATES_50_NON_ALPHA = [
     { name: 'COLORADO', prop: 'peaks', dayTop: '#4fa8db', dayBot: '#dff3ff', nightTop: '#0d2240', nightBot: '#2f5d8a', accent: '#ffe478' },
     { name: 'HAWAII', prop: 'palms', dayTop: '#24a8d8', dayBot: '#ffe299', nightTop: '#102542', nightBot: '#256c7a', accent: '#ff8866' },
@@ -368,7 +351,6 @@ body {
     { name: 'NORTH DAKOTA', prop: 'aurora', dayTop: '#658f43', dayBot: '#f4f7c6', nightTop: '#192b24', nightBot: '#3d6638', accent: '#ffe478' }
   ];
 
-  // Storage keys
   HB.STORAGE = {
     BEST: 'happy_bird_best_v1',
     SFX: 'happy_bird_sfx_v1',
@@ -377,20 +359,15 @@ body {
     SKIN: 'happy_bird_skin_v1'
   };
 
-  // Interactive button rectangles in logical 288x512 space
   HB.UI = {
-    // Title screen buttons
     TITLE_PLAY: { x: 86, y: 312, w: 116, h: 48 },
-    // Game over panel & buttons
     CARD: { x: 31, y: 148, w: 226, h: 126 },
     OVER_PLAY: { x: 86, y: 306, w: 116, h: 48 },
-    // Top corner compact pixel icons
     BTN_PAUSE: { x: 10, y: 10, w: 26, h: 26 },
     BTN_SFX: { x: 252, y: 10, w: 26, h: 26 },
     BTN_MUSIC: { x: 220, y: 10, w: 26, h: 26 },
     BTN_THEME: { x: 10, y: 10, w: 26, h: 26 },
     BTN_SKIN: { x: 42, y: 10, w: 26, h: 26 },
-    // Pause overlay buttons
     PAUSE_RESUME: { x: 86, y: 234, w: 116, h: 44 },
     PAUSE_QUIT: { x: 100, y: 290, w: 88, h: 34 }
   };
@@ -398,9 +375,7 @@ body {
   global.HB = HB;
 })(window);
 
-
 /* === font.js === */
-/* Happy Bird — Crisp Offline Pixel Bitmap Font Renderer */
 (function (global) {
   'use strict';
 
@@ -544,7 +519,7 @@ body {
   function measureBigNumber(numStr, scale) {
     const str = String(numStr);
     const s = scale || 2;
-    const gap = 2 * s;
+    const gap = 1 * s;
     let w = 0;
     for (let i = 0; i < str.length; i++) {
       const ch = str[i];
@@ -565,11 +540,6 @@ body {
     const gap = 1 * scale;
 
     let totalW = 0;
-    for (let i = 0; i < str.length; i++) {
-      totalW += (str[i] === '1' ? 5 : 7) * scale;
-      if (i < str.length - 1) w += gap;
-    }
-    totalW = 0;
     for (let i = 0; i < str.length; i++) {
       totalW += (str[i] === '1' ? 5 : 7) * scale;
       if (i < str.length - 1) totalW += gap;
@@ -622,9 +592,7 @@ body {
   };
 })(window);
 
-
 /* === audio.js === */
-/* Happy Bird — Zero-Dependency Web Audio Synthesizer (SFX + Cozy Music Box) */
 (function (global) {
   'use strict';
 
@@ -952,9 +920,7 @@ body {
   global.HBSound = new SoundEngine();
 })(window);
 
-
 /* === sprites.js === */
-/* Happy Bird — Handcrafted Christmas Pixel-Art Sprite Engine */
 (function (global) {
   'use strict';
 
@@ -1205,7 +1171,6 @@ body {
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, HB.WIDTH, HB.GROUND_Y);
 
-    // Cute soft stars/sun/moon
     if (isNight) {
       ctx.fillStyle = '#fff4c2';
       ctx.beginPath();
@@ -1225,7 +1190,6 @@ body {
       buildCloud(ctx, 165, 134, 76, 24, '#ffffff', '#dcecf7');
     }
 
-    // Distant cute ridge
     const ridgeCol = isNight ? '#192b45' : '#b8d7e8';
     for (let x = 0; x < HB.WIDTH; x++) {
       const h = Math.sin(x * 0.025 + stateObj.name.length) * 18 + 64;
@@ -1233,7 +1197,6 @@ body {
       pxRect(ctx, x, yTop, 1, HB.GROUND_Y - yTop, ridgeCol);
     }
 
-    // Cute state landmark accents
     const baseY = HB.GROUND_Y - 12;
     const propCol = isNight ? '#243c5c' : '#4a8572';
     const acc = stateObj.accent || '#ffe478';
@@ -1312,7 +1275,6 @@ body {
       buildPineTree(ctx, 240, baseY, 42, 26, '#2b7a59', '#1b543c', '#f2fbff', null);
     }
 
-    // Festive snow strip above ground
     pxRect(ctx, 0, HB.GROUND_Y - 7, HB.WIDTH, 8, isNight ? '#9dbad4' : '#ffffff');
 
     return canvas;
@@ -1823,9 +1785,7 @@ body {
   global.HBSprites = new SpriteBank();
 })(window);
 
-
 /* === game.js === */
-/* Happy Bird — Exact-Physics Flappy Bird Engine with Christmas Magic */
 (function (global) {
   'use strict';
 
@@ -1850,9 +1810,7 @@ body {
   function writeStorage(key, val) {
     try {
       localStorage.setItem(key, String(val));
-    } catch (e) {
-      // ignore private browsing errors
-    }
+    } catch (e) {}
   }
 
   let state = HB.STATE.TITLE;
@@ -2190,27 +2148,16 @@ body {
   function updateFixed(dt) {
     worldTime += dt;
 
-    if (flashAlpha > 0) {
-      flashAlpha = Math.max(0, flashAlpha - dt * 5.2);
-    }
-
-    if (shakeTime > 0) {
-      shakeTime = Math.max(0, shakeTime - dt);
-    }
-
-    if (scorePopTimer > 0) {
-      scorePopTimer = Math.max(0, scorePopTimer - dt);
-    }
-
+    if (flashAlpha > 0) flashAlpha = Math.max(0, flashAlpha - dt * 5.2);
+    if (shakeTime > 0) shakeTime = Math.max(0, shakeTime - dt);
+    if (scorePopTimer > 0) scorePopTimer = Math.max(0, scorePopTimer - dt);
     if (stateBannerTimer > 0 && state !== HB.STATE.PAUSED) {
       stateBannerTimer = Math.max(0, stateBannerTimer - dt);
     }
 
     if (dieSoundTimer >= 0) {
       dieSoundTimer -= dt;
-      if (dieSoundTimer < 0) {
-        Sound.playDie();
-      }
+      if (dieSoundTimer < 0) Sound.playDie();
     }
 
     if (state !== HB.STATE.PAUSED) {
@@ -2224,9 +2171,7 @@ body {
           f.y = -4;
           f.x = Math.random() * (HB.WIDTH + 30);
         }
-        if (f.x < -8) {
-          f.x = HB.WIDTH + 6;
-        }
+        if (f.x < -8) f.x = HB.WIDTH + 6;
       }
 
       smokeSpawnTimer -= dt;
@@ -2328,9 +2273,7 @@ body {
           }
         }
 
-        if (p.x + HB.PIPE_WIDTH < -12) {
-          pipes.splice(i, 1);
-        }
+        if (p.x + HB.PIPE_WIDTH < -12) pipes.splice(i, 1);
       }
 
       pipeSpawnDist += HB.SCROLL_SPEED * dt;
@@ -2359,9 +2302,7 @@ body {
         }
       } else {
         deathSettleTimer += dt;
-        if (deathSettleTimer >= 0.34) {
-          enterGameOver();
-        }
+        if (deathSettleTimer >= 0.34) enterGameOver();
       }
       return;
     }
@@ -2410,8 +2351,8 @@ body {
     const y = 58 + bob;
 
     Font.drawText(ctx, 'HAPPY', cx, y, {
-      scale: 5,
-      spacing: 1,
+      scale: 4,
+      spacing: 2,
       align: 'center',
       gradientTop: '#fff3a8',
       gradientBottom: '#f2b824',
@@ -2420,8 +2361,8 @@ body {
       shadow: 'rgba(0,0,0,0.42)',
       shadowOffset: 3
     });
-    Font.drawText(ctx, 'BIRD', cx, y + 42, {
-      scale: 5,
+    Font.drawText(ctx, 'BIRD', cx, y + 36, {
+      scale: 4,
       spacing: 2,
       align: 'center',
       gradientTop: '#ff707c',
@@ -2433,14 +2374,14 @@ body {
     });
 
     ctx.fillStyle = '#ffffff';
-    ctx.fillRect(cx - 68, y - 3, 18, 3);
-    ctx.fillRect(cx - 24, y - 3, 16, 3);
-    ctx.fillRect(cx + 34, y - 3, 18, 3);
+    ctx.fillRect(cx - 56, y - 3, 16, 3);
+    ctx.fillRect(cx - 18, y - 3, 14, 3);
+    ctx.fillRect(cx + 28, y - 3, 16, 3);
 
     const pillW = 148;
     const pillH = 16;
     const px = cx - Math.floor(pillW / 2);
-    const py = y + 85;
+    const py = y + 74;
     ctx.fillStyle = 'rgba(20, 48, 38, 0.88)';
     ctx.fillRect(px, py, pillW, pillH);
     ctx.fillStyle = '#f8f5ef';
@@ -2465,12 +2406,9 @@ body {
     }
 
     const stage = state === HB.STATE.TITLE || state === HB.STATE.READY ? 0 : Math.floor(score / 25);
-    let bg;
-    if (stage > 0) {
-      bg = Sprites.getStateBackground(stage - 1, theme);
-    } else {
-      bg = theme === 'day' ? Sprites.bgDay : Sprites.bgNight;
-    }
+    const bg = stage > 0
+      ? Sprites.getStateBackground(stage - 1, theme)
+      : (theme === 'day' ? Sprites.bgDay : Sprites.bgNight);
     ctx.drawImage(bg, 0, 0);
 
     if (stage === 0 && theme === 'night') {
@@ -2509,9 +2447,7 @@ body {
       ctx.drawImage(Sprites.ground, x, HB.GROUND_Y);
     }
 
-    if (state !== HB.STATE.TITLE) {
-      drawBird();
-    }
+    if (state !== HB.STATE.TITLE) drawBird();
 
     for (let i = 0; i < sparkles.length; i++) {
       const p = sparkles[i];
@@ -2771,10 +2707,7 @@ body {
       if (pointInRect(x, y, HB.UI.BTN_THEME)) { activePressBtn = 'BTN_THEME'; toggleTheme(); return; }
       if (pointInRect(x, y, HB.UI.BTN_SKIN)) { activePressBtn = 'BTN_SKIN'; cycleSkin(); return; }
       if (pointInRect(x, y, HB.UI.TITLE_PLAY)) { activePressBtn = 'TITLE_PLAY'; Sound.playClick(); return; }
-      if (Math.hypot(x - bird.x, y - bird.y) < 28) {
-        cycleSkin();
-        return;
-      }
+      if (Math.hypot(x - bird.x, y - bird.y) < 28) { cycleSkin(); return; }
       return;
     }
 
@@ -2834,9 +2767,7 @@ body {
   }, { passive: false });
 
   window.addEventListener('pointerup', (e) => {
-    if (activePressBtn) {
-      handleActionUp(e.clientX, e.clientY);
-    }
+    if (activePressBtn) handleActionUp(e.clientX, e.clientY);
   });
 
   window.addEventListener('pointercancel', () => {
@@ -2850,15 +2781,9 @@ body {
       e.preventDefault();
       if (e.repeat) return;
       Sound.init();
-      if (state === HB.STATE.TITLE) {
-        Sound.playClick();
-        startReady();
-      } else if (state === HB.STATE.READY || state === HB.STATE.PLAYING) {
-        triggerFlap();
-      } else if (state === HB.STATE.GAME_OVER && gameOverTime >= 0.42) {
-        Sound.playClick();
-        startReady();
-      }
+      if (state === HB.STATE.TITLE) { Sound.playClick(); startReady(); }
+      else if (state === HB.STATE.READY || state === HB.STATE.PLAYING) triggerFlap();
+      else if (state === HB.STATE.GAME_OVER && gameOverTime >= 0.42) { Sound.playClick(); startReady(); }
       return;
     }
 
@@ -2866,15 +2791,9 @@ body {
       e.preventDefault();
       if (e.repeat) return;
       Sound.init();
-      if (state === HB.STATE.TITLE) {
-        Sound.playClick();
-        startReady();
-      } else if (state === HB.STATE.GAME_OVER && gameOverTime >= 0.42) {
-        Sound.playClick();
-        startReady();
-      } else if (state === HB.STATE.PAUSED) {
-        togglePause();
-      }
+      if (state === HB.STATE.TITLE) { Sound.playClick(); startReady(); }
+      else if (state === HB.STATE.GAME_OVER && gameOverTime >= 0.42) { Sound.playClick(); startReady(); }
+      else if (state === HB.STATE.PAUSED) togglePause();
       return;
     }
 
@@ -2897,14 +2816,11 @@ body {
       writeStorage(HB.STORAGE.SFX, sfxOn ? '1' : '0');
       writeStorage(HB.STORAGE.MUSIC, musicOn ? '1' : '0');
       if (sfxOn) Sound.playClick();
-      return;
     }
   });
 
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden && state === HB.STATE.PLAYING) {
-      state = HB.STATE.PAUSED;
-    }
+    if (document.hidden && state === HB.STATE.PLAYING) state = HB.STATE.PAUSED;
   });
 
   let lastTime = performance.now();
@@ -2929,5 +2845,3 @@ body {
   </script>
 </body>
 </html>
-
-```
