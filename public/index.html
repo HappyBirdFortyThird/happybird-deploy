@@ -13,8 +13,8 @@
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%23183254'/%3E%3Crect x='39' y='73' width='90' height='62' rx='22' fill='%23ffd84d' stroke='%23231815' stroke-width='10'/%3E%3Crect x='118' y='95' width='34' height='22' rx='6' fill='%23ff7b29' stroke='%23231815' stroke-width='8'/%3E%3Ccircle cx='101' cy='90' r='14' fill='%23fff' stroke='%23231815' stroke-width='6'/%3E%3Ccircle cx='107' cy='90' r='6' fill='%23231815'/%3E%3Cpath d='M45 73 L84 28 L124 73 Z' fill='%23d92638' stroke='%23231815' stroke-width='8'/%3E%3Crect x='39' y='67' width='90' height='17' rx='8' fill='%23fff'/%3E%3Ccircle cx='84' cy='25' r='12' fill='%23fff'/%3E%3C/svg%3E" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body, html { width: 100%; height: 100dvh; height: 100vh; background: #0b182d; color: #fff; overflow: hidden; touch-action: manipulation; }
-    #paywall { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; padding: 24px; text-align: center; }
+    html, body { width: 100%; min-height: calc(100dvh + 1px); background: #0b182d; color: #fff; overflow-x: hidden; touch-action: manipulation; }
+    #paywall { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100dvh; padding: 24px; text-align: center; }
     h1 { font-size: 2.2rem; margin-bottom: 8px; }
     p { color: #cbd5e1; margin-bottom: 24px; max-width: 320px; line-height: 1.4; }
     .btn { background: #22c55e; color: #052e16; font-weight: 800; font-size: 1.1rem; padding: 16px 28px; border-radius: 14px; text-decoration: none; display: inline-block; width: 100%; max-width: 300px; margin-bottom: 16px; border: none; cursor: pointer; }
@@ -22,9 +22,12 @@
     input { flex: 1; padding: 12px; border-radius: 10px; border: 1px solid #334155; background: #1e293b; color: #fff; text-align: center; font-weight: 700; text-transform: uppercase; font-size: 1rem; }
     .btn-secondary { background: #334155; color: #fff; font-weight: 700; padding: 12px 16px; border-radius: 10px; border: none; cursor: pointer; }
     #status { color: #f87171; font-size: 0.9rem; margin-top: 10px; min-height: 20px; }
-    #game-frame { display: none; position: fixed; inset: 0; width: 100%; height: 100dvh; height: 100vh; border: none; }
+    #game-frame { display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100dvh; border: none; }
 
-    /* Dismissible Backup Code & App Install Overlay */
+    /* Desktop/Android Fullscreen Toggle */
+    #fs-btn { display: none; position: fixed; bottom: 12px; right: 12px; background: rgba(15, 23, 42, 0.78); color: #e2e8f0; border: 1px solid rgba(255,255,255,0.2); border-radius: 10px; padding: 7px 12px; font-size: 0.8rem; font-weight: 700; cursor: pointer; z-index: 9000; }
+
+    /* Startup Backup Code Overlay */
     #code-modal { display: none; position: fixed; inset: 0; background: rgba(7, 13, 24, 0.88); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); z-index: 9999; align-items: center; justify-content: center; padding: 20px; }
     .modal-card { background: #16243d; border: 2px solid #22c55e; border-radius: 20px; padding: 24px 20px; max-width: 340px; width: 100%; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.6); }
     .modal-title { font-size: 1.35rem; font-weight: 800; color: #4ade80; margin-bottom: 8px; }
@@ -39,19 +42,21 @@
 <body>
   <div id="code-modal" onclick="closeModal()">
     <div class="modal-card" onclick="event.stopPropagation()">
-      <div class="modal-title">🎄 Game Unlocked Forever!</div>
-      <div class="modal-sub">Screenshot or copy your permanent backup code below (valid on up to 2 devices):</div>
+      <div class="modal-title">🎄 Happy Bird Unlocked</div>
+      <div class="modal-sub">Your permanent backup code (save or screenshot—valid on up to 2 devices):</div>
       <div id="modal-code-text" class="code-display">HB-XXXX</div>
       <button id="copy-code-btn" class="copy-btn" onclick="copyBackupCode()">Tap to Copy Code</button>
-      <div class="install-steps">
-        <strong>Play Full-Screen Like an App:</strong><br/>
+      <div id="safari-install-box" class="install-steps">
+        <strong>100% Full-Screen App Mode (iPhone):</strong><br/>
         1. Tap Safari's <strong>Share</strong> button (square with up arrow)<br/>
         2. Tap <strong>Add to Home Screen</strong><br/>
-        3. Launch <strong>Happy Bird</strong> from your Home Screen anytime!
+        3. Open <strong>Happy Bird</strong> from your Home Screen!
       </div>
       <button class="dismiss-btn" onclick="closeModal()">Tap or Press Space to Play</button>
     </div>
   </div>
+
+  <button id="fs-btn" onclick="toggleFullscreen()">⛶ Full Screen</button>
 
   <div id="paywall">
     <h1>🎄 Happy Bird</h1>
@@ -71,10 +76,15 @@
     const STORAGE_KEY = "happybird_unlocked_code";
     let currentCode = "";
 
+    function collapseSafariBar() {
+      setTimeout(() => { window.scrollTo(0, 1); }, 50);
+    }
+
     function closeModal() {
       const modal = document.getElementById("code-modal");
       if (modal.style.display === "flex") {
         modal.style.display = "none";
+        collapseSafariBar();
         const frame = document.getElementById("game-frame");
         if (frame.contentWindow) frame.contentWindow.focus();
       }
@@ -88,6 +98,19 @@
       setTimeout(() => { btn.innerText = "Tap to Copy Code"; }, 2500);
     }
 
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    }
+
+    document.addEventListener("fullscreenchange", () => {
+      const btn = document.getElementById("fs-btn");
+      btn.innerText = document.fullscreenElement ? "✕ Exit Full Screen" : "⛶ Full Screen";
+    });
+
     window.addEventListener("keydown", (e) => {
       if (e.code === "Space" || e.key === " " || e.key === "Escape" || e.key === "Enter") {
         const modal = document.getElementById("code-modal");
@@ -98,26 +121,30 @@
       }
     });
 
-    function unlockGame(code, showModal) {
+    function unlockGame(code) {
       currentCode = code;
       localStorage.setItem(STORAGE_KEY, code);
       document.getElementById("paywall").style.display = "none";
+
       const frame = document.getElementById("game-frame");
       frame.src = "/game.html";
       frame.style.display = "block";
 
-      if (showModal) {
-        document.getElementById("modal-code-text").innerText = code;
-        document.getElementById("code-modal").style.display = "flex";
-      } else {
-        frame.onload = () => frame.contentWindow?.focus();
+      const isStandalone = window.navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches;
+      if (isStandalone) {
+        document.getElementById("safari-install-box").style.display = "none";
+      } else if (document.documentElement.requestFullscreen) {
+        document.getElementById("fs-btn").style.display = "block";
       }
+
+      document.getElementById("modal-code-text").innerText = code;
+      document.getElementById("code-modal").style.display = "flex";
     }
 
     async function init() {
       const savedCode = localStorage.getItem(STORAGE_KEY);
       if (savedCode) {
-        unlockGame(savedCode, false);
+        unlockGame(savedCode);
         return;
       }
 
@@ -126,39 +153,33 @@
       if (sessionId) {
         document.getElementById("status").style.color = "#4ade80";
         document.getElementById("status").innerText = "Verifying Apple Pay...";
-        const res = await fetch(`/verify?session_id=${encodeURIComponent(sessionId)}`);
-        const data = await res.json();
-        if (data.valid) {
-          window.history.replaceState({}, document.title, "/");
-          unlockGame(data.code, true);
-        } else {
-          document.getElementById("status").style.color = "#f87171";
-          document.getElementById("status").innerText = data.error || "Verification failed.";
-        }
-      }
-    }
-
-    async function redeemCode() {
-      const code = document.getElementById("code-input").value;
-      const status = document.getElementById("status");
-      status.style.color = "#cbd5e1";
-      status.innerText = "Checking code...";
-
-      const res = await fetch("/redeem", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code })
-      });
-      const data = await res.json();
-      if (data.valid) {
-        unlockGame(data.code, true);
-      } else {
-        status.style.color = "#f87171";
-        status.innerText = data.error || "Invalid code.";
-      }
-    }
-
-    init();
-  </script>
-</body>
-</html>
+        const res = await fetch(/verify?session_id=${encodeURIComponent(sessionId)});
+const data = await res.json();
+if (data.valid) {
+window.history.replaceState({}, document.title, "/");
+unlockGame(data.code);
+} else {
+document.getElementById("status").style.color = "#f87171";
+document.getElementById("status").innerText = data.error || "Verification failed.";
+}
+}
+}
+async function redeemCode() {
+const code = document.getElementById("code-input").value;
+const status = document.getElementById("status");
+status.style.color = "#cbd5e1";
+status.innerText = "Checking code...";
+const res = await fetch("/redeem", {
+method: "POST",
+headers: { "Content-Type": "application/json" },
+body: JSON.stringify({ code })
+});
+const data = await res.json();
+if (data.valid) {
+unlockGame(data.code);
+} else {
+status.style.color = "#f87171";
+status.innerText = data.error || "Invalid code.";
+}
+}
+init();
