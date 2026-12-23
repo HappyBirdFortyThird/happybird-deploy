@@ -203,6 +203,22 @@
 >
   Receipts
 </button>
+<button id="hb-receipts-btn" onclick="window.HappyBirdChain?.openVault?.()" style="display:none;position:fixed;bottom:12px;left:12px;background:rgba(15,23,42,0.85);color:#fde047;border:1px solid rgba(255,255,255,0.25);border-radius:10px;padding:7px 12px;font-size:0.8rem;font-weight:700;cursor:pointer;z-index:9000;">
+    Receipts
+  </button>
+  <script>
+    window.addEventListener("message", (e) => {
+      const d = e.data;
+      if (!d || d.source !== "happybird-game") return;
+      if (d.type === "score") window.HappyBirdChain?.onScore?.(d.score);
+      if (d.type === "game_over") window.HappyBirdChain?.onGameOver?.(d.score);
+    });
+    const _origUnlock = window.unlockGame;
+    window.unlockGame = function(code) {
+      _origUnlock?.(code);
+      document.getElementById("hb-receipts-btn").style.display = "block";
+    };
+  </script>  
 <script src="/nft-overlay.js" defer></script>
 </body>
 </html>
