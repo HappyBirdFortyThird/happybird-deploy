@@ -143,7 +143,36 @@ export default {
         return json({ ok: false, error: err.message }, 500);
       }
     }
+if (url.pathname === "/nft/receipt" && request.method === "POST") {
+      try {
+        const { code, receipt, hash } = await request.json();
+        const cleanCode = String(code || "").trim().toUpperCase();
+        if (!cleanCode || !receipt || !hash) {
+          return new Response(JSON.stringify({ ok: false, error: "Missing fields" }), { status: 400, headers: { "Content-Type": "application/json" } });
+        }
+        const rawCode = await env.CODES_KV.get(`code:${cleanCode}`);
+        if (!rawCode) {
+          return new Response(JSON.stringify({ ok: false, error: "Invalid code" }), { status: 403, headers: { "Content-Type": "application/json" } });
+        }
+        const key = `receipt:${cleanCode}:${receipt.height}`;
+        await env.CODES_KV.put(key, JSON.stringify({ code: cleanCode, receipt, hash }));
+        return new Response(JSON.stringify({ ok: true, key, hash }), { headers: { "Content-Type": "application/json" } });
+      } catch (err) {
+        return new Response(JSON.stringify({ ok: false, error: err.message }), { status: 500, headers: { "Content-Type": "application/json" } });
+      }
+    }
 
+    if (url.pathname === "/nft/list" && request.method === "GET") {
+      const code = String(url.searchParams.get("code") || "").trim().toUpperCase();
+      if (!code) return new Response(JSON.stringify({ ok: false, error: "Missing code" }), { status: 400, headers: { "Content-Type": "application/json" } });
+      const list = await env.CODES_KV.list({ prefix: `receipt:${code}:` });
+      const items = [];
+      for (const k of list.keys) {
+        const val = await env.CODES_KV.get(k.name);
+        if (val) items.push(JSON.parse(val));
+      }
+      return new Response(JSON.stringify({ ok: true, items }), { headers: { "Content-Type": "application/json" } });
+    }
     return env.ASSETS.fetch(request);
   }
 };
