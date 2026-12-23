@@ -1,5 +1,6 @@
 (() => {
   const STORAGE_KEY = "happybird_chain_v1";
+  const CODE_KEY = "happybird_unlocked_code";
   const STATE_STEP = 25;
   const MAX_STATE = 50;
 
@@ -35,10 +36,28 @@
   }
 
   function captureCanvas() {
-    const canvas = document.querySelector("canvas");
+    const frame = document.getElementById("game-frame");
+    const canvas =
+      frame?.contentDocument?.querySelector("canvas") || document.querySelector("canvas");
     if (!canvas) return null;
     try {
       return canvas.toDataURL("image/png");
+    } catch {
+      return null;
+    }
+  }
+
+  async function syncReceiptToWorker(entry) {
+    const code = localStorage.getItem(CODE_KEY);
+    if (!code) return null;
+    try {
+      const res = await fetch("/nft/receipt", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code, receipt: entry })
+      });
+      const data = await res.json();
+      return data.ok ? data.record : null;
     } catch {
       return null;
     }
@@ -51,11 +70,33 @@
     const timestamp = new Date().toISOString();
     const imageDataUrl = captureCanvas();
     const imageHash = imageDataUrl ? await sha256Hex(imageDataUrl) : "no-canvas";
-    const traits = rollTraits(await sha256Hex(`${height}:${kind}:${value}:${imageHash}`), kind, value);
+    const traits = rollTraits(
+      await sha256Hex(`${height}:${kind}:${value}:${imageHash}`),
+      kind,
+      value
+    );
 
-    const body = { height, kind, value, score, timestamp, imageHash, traits, prevHash };
+    const body = {
+      schemaVersion: 2,
+      height,
+      kind,
+      value,
+      score,
+      timestamp,
+      imageHash,
+      traits,
+      prevHash
+    };
     const hash = await sha256Hex(JSON.stringify(body));
-    const entry = { ...body, hash, imageDataUrl };
+    const entry = { ...body, hash, imageDataUrl, serverAttestation: null };
+
+    const attested = await syncReceiptToWorker(entry);
+    if (attested) {
+      entry.serverAttestation = {
+        signature: attested.signature,
+        chainConfig: attested.chainConfig
+      };
+    }
 
     chain.push(entry);
     saveChain(chain);
@@ -79,24 +120,27 @@
 
   function openReceiptModal(entry) {
     document.getElementById("hb-nft-modal")?.remove();
+    const chain = loadChain();
     const modal = document.createElement("div");
     modal.id = "hb-nft-modal";
     modal.style.cssText =
-      "position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:99999;display:grid;place-items:center;padding:16px;font-family:monospace;color:#fff;";
+      "position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:99999;display:grid;place-items:center;padding:16px;font-family:monospace;color:#fff;";
     modal.innerHTML = `
-      <div style="max-width:360px;width:100%;background:#111;border:1px solid #444;padding:14px;border-radius:8px;">
+      <div style="max-width:380px;width:100%;background:#111827;border:1px solid #374151;padding:14px;border-radius:12px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-          <strong>#${entry.height} • ${entry.traits.rarity}</strong>
-          <button id="hb-nft-close" style="background:#222;color:#fff;border:1px solid #555;cursor:pointer;">X</button>
+          <strong>Receipt #${entry.height} • ${entry.traits.rarity}</strong>
+          <button id="hb-nft-close" style="background:#1f2937;color:#fff;border:1px solid #4b5563;border-radius:6px;padding:2px 8px;cursor:pointer;">X</button>
         </div>
-        ${entry.imageDataUrl ? `<img src="${entry.imageDataUrl}" style="width:100%;border:1px solid #333;margin-bottom:8px;" />` : ""}
-        <div style="font-size:11px;line-height:1.4;word-break:break-all;">
+        ${entry.imageDataUrl ? `<img src="${entry.imageDataUrl}" style="width:100%;border:1px solid #374151;border-radius:8px;margin-bottom:8px;" />` : ""}
+        <div style="font-size:11px;line-height:1.45;word-break:break-all;color:#e5e7eb;">
           <div>Type: ${entry.kind} (${entry.value}) | Score: ${entry.score}</div>
           <div>Frame: ${entry.traits.frame} | Tint: ${entry.traits.tint}</div>
-          <div>Hash: ${entry.hash.slice(0, 24)}...</div>
+          <div>Chain Receipts Saved: ${chain.length}</div>
+          <div>Attested: ${entry.serverAttestation ? "KV HMAC Verified" : "Local Only"}</div>
+          <div>Hash: ${entry.hash.slice(0, 28)}...</div>
         </div>
-        <button id="hb-nft-export" style="width:100%;margin-top:10px;padding:7px;background:#1f2937;color:#fff;border:1px solid #555;cursor:pointer;">
-          Export Notepad Chain (.txt)
+        <button id="hb-nft-export" style="width:100%;margin-top:10px;padding:9px;background:#16a34a;color:#052e16;font-weight:800;border:none;border-radius:8px;cursor:pointer;">
+          Export Receipt Ledger (.jsonl.txt)
         </button>
       </div>`;
     document.body.appendChild(modal);
@@ -109,21 +153,8 @@
   let bestScore = Math.max(0, ...chain.filter((x) => x.kind === "highscore").map((x) => x.score));
   let lastReceipt = chain[chain.length - 1] || null;
 
-  function readScore() {
-    const els = document.querySelectorAll("[data-score], .score, #score, h1, h2, span, div");
-    for (const el of els) {
-      if (el.closest("#hb-nft-modal") || el.children.length > 0) continue;
-      const txt = (el.textContent || "").trim();
-      if (/^\d{1,5}$/.test(txt) && el.getBoundingClientRect().height > 18) {
-        return Number(txt);
-      }
-    }
-    return 0;
-  }
-
-  setInterval(async () => {
-    const score = readScore();
-    if (score <= 0) return;
+  async function recordScore(score) {
+    if (!Number.isFinite(score) || score <= 0) return;
     const stateFloor = Math.min(MAX_STATE, Math.floor(score / STATE_STEP));
     if (stateFloor >= 1 && !unlockedStates.has(stateFloor)) {
       unlockedStates.add(stateFloor);
@@ -133,19 +164,52 @@
       bestScore = score;
       lastReceipt = await appendReceipt("highscore", score, score);
     }
-  }, 400);
+  }
 
-  document.addEventListener(
-    "click",
-    (e) => {
-      const medal = e.target.closest("[data-medal], .medal, #medal, [class*='medal']");
-      if (medal && lastReceipt) {
-        e.stopPropagation();
-        openReceiptModal(lastReceipt);
+  window.addEventListener("message", (event) => {
+    const data = event.data;
+    if (!data || data.source !== "happybird-game") return;
+    if (typeof data.score === "number") {
+      recordScore(data.score);
+    }
+    if (data.type === "game_over" && lastReceipt) {
+      openReceiptModal(lastReceipt);
+    }
+  });
+
+  // Fallback DOM reader for standalone mode
+  setInterval(() => {
+    const frame = document.getElementById("game-frame");
+    const doc = frame?.contentDocument || document;
+    const els = doc.querySelectorAll("[data-score], .score, #score");
+    for (const el of els) {
+      const n = Number((el.textContent || "").trim());
+      if (Number.isFinite(n) && n > 0) {
+        recordScore(n);
+        break;
       }
-    },
-    true
-  );
+    }
+  }, 600);
 
-  window.HappyBirdChain = { loadChain, exportNotepadChain, openReceiptModal };
+  window.HappyBirdChain = {
+    loadChain,
+    exportNotepadChain,
+    openReceiptModal: (entry) => openReceiptModal(entry || lastReceipt || loadChain().slice(-1)[0]),
+    openVault: () => {
+      const latest = loadChain().slice(-1)[0];
+      if (latest) {
+        openReceiptModal(latest);
+      } else {
+        openReceiptModal({
+          height: 0,
+          score: 0,
+          kind: "genesis",
+          value: 0,
+          hash: "0".repeat(64),
+          traits: { rarity: "Genesis", frame: "Brass", tint: "Clear" },
+          serverAttestation: null
+        });
+      }
+    }
+  };
 })();
