@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -203,9 +204,6 @@ body {
   HB.MAX_FRAME_DT = 0.05; // Prevent spiral of death on tab switches
 
   // Exact classic Flappy Bird physics constants:
-  // - Single flap apex height = 312^2 / (2 * 1080) ≈ 45.07 px (~1.88x bird height)
-  // - Time to apex ≈ 0.289 s (~17.3 frames at 60 Hz)
-  // - Full flap arc distance ≈ 69 px at 120 px/s
   HB.GRAVITY = 1080;         // px/s² downward (0.30 px/tick² at 60 Hz)
   HB.FLAP_VELOCITY = -312;   // px/s hard override on tap (-5.2 px/tick at 60 Hz)
   HB.MAX_FALL_VEL = 420;     // px/s terminal dive velocity (+7.0 px/tick at 60 Hz)
@@ -316,6 +314,60 @@ body {
     }
   ];
 
+  // 50 US states in non-alphabetical order for every-25-point backdrop rewards
+  HB.STATES_50_NON_ALPHA = [
+    { name: 'COLORADO', prop: 'peaks', dayTop: '#4fa8db', dayBot: '#dff3ff', nightTop: '#0d2240', nightBot: '#2f5d8a', accent: '#ffe478' },
+    { name: 'HAWAII', prop: 'palms', dayTop: '#24a8d8', dayBot: '#ffe299', nightTop: '#102542', nightBot: '#256c7a', accent: '#ff8866' },
+    { name: 'NEW YORK', prop: 'skyline', dayTop: '#5b8ec9', dayBot: '#e7d7f5', nightTop: '#131938', nightBot: '#38467a', accent: '#ffd166' },
+    { name: 'ARIZONA', prop: 'cactus', dayTop: '#49a6bd', dayBot: '#ffd09b', nightTop: '#231438', nightBot: '#7c3f4a', accent: '#ffbe55' },
+    { name: 'ALASKA', prop: 'aurora', dayTop: '#4c96c7', dayBot: '#e5f7ff', nightTop: '#06182c', nightBot: '#185b69', accent: '#68f0c8' },
+    { name: 'CALIFORNIA', prop: 'bridge', dayTop: '#3e92cc', dayBot: '#ffe6a3', nightTop: '#1c183d', nightBot: '#733b5c', accent: '#ff758f' },
+    { name: 'MAINE', prop: 'lighthouse', dayTop: '#4a85b5', dayBot: '#d9effa', nightTop: '#0e2038', nightBot: '#285275', accent: '#ff6b75' },
+    { name: 'TEXAS', prop: 'star', dayTop: '#4b86b8', dayBot: '#ffd6a5', nightTop: '#1f1833', nightBot: '#6b3e4b', accent: '#ffe478' },
+    { name: 'FLORIDA', prop: 'palms', dayTop: '#1cb5e0', dayBot: '#fff0b3', nightTop: '#0c2b45', nightBot: '#227a82', accent: '#ff9f5a' },
+    { name: 'VERMONT', prop: 'pines', dayTop: '#4d9c84', dayBot: '#e3f7e8', nightTop: '#112a2b', nightBot: '#2b5e52', accent: '#ff9aa2' },
+    { name: 'MISSOURI', prop: 'arch', dayTop: '#5d84b0', dayBot: '#f5e2cf', nightTop: '#182138', nightBot: '#465873', accent: '#fff1b8' },
+    { name: 'WASHINGTON', prop: 'peaks', dayTop: '#3d829e', dayBot: '#d4f0ea', nightTop: '#0d2433', nightBot: '#265c6b', accent: '#9bf6ff' },
+    { name: 'LOUISIANA', prop: 'palms', dayTop: '#4c828a', dayBot: '#f7dfa1', nightTop: '#152730', nightBot: '#365a66', accent: '#ffd166' },
+    { name: 'UTAH', prop: 'mesa', dayTop: '#5d87b5', dayBot: '#ffbe98', nightTop: '#241736', nightBot: '#7a3d42', accent: '#ffe082' },
+    { name: 'MINNESOTA', prop: 'pines', dayTop: '#3e7b94', dayBot: '#d6f2f2', nightTop: '#0c2438', nightBot: '#276570', accent: '#fff3b8' },
+    { name: 'GEORGIA', prop: 'palms', dayTop: '#639ee0', dayBot: '#ffd6d6', nightTop: '#211c40', nightBot: '#694763', accent: '#ffe478' },
+    { name: 'OREGON', prop: 'pines', dayTop: '#3e84a8', dayBot: '#ccebf2', nightTop: '#0f2738', nightBot: '#266178', accent: '#a8f0e0' },
+    { name: 'NEVADA', prop: 'star', dayTop: '#6f65a3', dayBot: '#ffd1a6', nightTop: '#1e1536', nightBot: '#6b445e', accent: '#ffe478' },
+    { name: 'MICHIGAN', prop: 'lighthouse', dayTop: '#3875a8', dayBot: '#d0f2fa', nightTop: '#0c2340', nightBot: '#245878', accent: '#fff3b8' },
+    { name: 'NEW MEXICO', prop: 'mesa', dayTop: '#6b5e91', dayBot: '#ffb899', nightTop: '#27173b', nightBot: '#7d3a44', accent: '#ffd166' },
+    { name: 'MASSACHUSETTS', prop: 'lighthouse', dayTop: '#497a9e', dayBot: '#dceef5', nightTop: '#122438', nightBot: '#2d577a', accent: '#ffe478' },
+    { name: 'MONTANA', prop: 'peaks', dayTop: '#3c8587', dayBot: '#e4f0ea', nightTop: '#0e2630', nightBot: '#285e63', accent: '#ffe478' },
+    { name: 'SOUTH CAROLINA', prop: 'palms', dayTop: '#3aa8c9', dayBot: '#ffe699', nightTop: '#122a40', nightBot: '#296f8a', accent: '#ff9aa2' },
+    { name: 'ILLINOIS', prop: 'skyline', dayTop: '#5678a3', dayBot: '#e8f4fa', nightTop: '#121b33', nightBot: '#344461', accent: '#ffe478' },
+    { name: 'NEW HAMPSHIRE', prop: 'pines', dayTop: '#4b82ab', dayBot: '#e3eceb', nightTop: '#132438', nightBot: '#315d7d', accent: '#ff9aa2' },
+    { name: 'KENTUCKY', prop: 'pines', dayTop: '#4583bd', dayBot: '#dff0fa', nightTop: '#142b42', nightBot: '#335f87', accent: '#ffe478' },
+    { name: 'WISCONSIN', prop: 'lighthouse', dayTop: '#3f84db', dayBot: '#dcf0ff', nightTop: '#0f2442', nightBot: '#275982', accent: '#ffe478' },
+    { name: 'TENNESSEE', prop: 'peaks', dayTop: '#5678a3', dayBot: '#d6e9f5', nightTop: '#15243d', nightBot: '#345880', accent: '#ffe478' },
+    { name: 'VIRGINIA', prop: 'bridge', dayTop: '#52789e', dayBot: '#dce8f0', nightTop: '#152338', nightBot: '#355778', accent: '#ffe478' },
+    { name: 'CONNECTICUT', prop: 'lighthouse', dayTop: '#5484b5', dayBot: '#dbeaf0', nightTop: '#15263d', nightBot: '#37556b', accent: '#ff8da1' },
+    { name: 'NORTH CAROLINA', prop: 'peaks', dayTop: '#5794b8', dayBot: '#d8f0e6', nightTop: '#152b40', nightBot: '#325e78', accent: '#ffd166' },
+    { name: 'OHIO', prop: 'star', dayTop: '#5678a3', dayBot: '#e1effa', nightTop: '#15243b', nightBot: '#36557a', accent: '#ffe478' },
+    { name: 'IDAHO', prop: 'peaks', dayTop: '#4f82a3', dayBot: '#e0f4cf', nightTop: '#112733', nightBot: '#2d5c59', accent: '#ffd166' },
+    { name: 'MARYLAND', prop: 'bridge', dayTop: '#527699', dayBot: '#f5ccd4', nightTop: '#1a213b', nightBot: '#534975', accent: '#ffe478' },
+    { name: 'KANSAS', prop: 'star', dayTop: '#569bff', dayBot: '#ffe499', nightTop: '#1b2345', nightBot: '#4c4270', accent: '#fff3b8' },
+    { name: 'RHODE ISLAND', prop: 'lighthouse', dayTop: '#4692b5', dayBot: '#d6f0fc', nightTop: '#112a3d', nightBot: '#2c6882', accent: '#ffe478' },
+    { name: 'OKLAHOMA', prop: 'mesa', dayTop: '#7d6c8f', dayBot: '#f7d3be', nightTop: '#241a33', nightBot: '#6e4759', accent: '#ffe478' },
+    { name: 'NEW JERSEY', prop: 'bridge', dayTop: '#5699ff', dayBot: '#d6f4fa', nightTop: '#152645', nightBot: '#345887', accent: '#ffe478' },
+    { name: 'ARKANSAS', prop: 'pines', dayTop: '#639e8e', dayBot: '#f2e9c9', nightTop: '#162f30', nightBot: '#386959', accent: '#ffe478' },
+    { name: 'WYOMING', prop: 'peaks', dayTop: '#4583bd', dayBot: '#edf2f7', nightTop: '#11243b', nightBot: '#345678', accent: '#ffe478' },
+    { name: 'ALABAMA', prop: 'star', dayTop: '#4982b5', dayBot: '#ffc9a8', nightTop: '#1d1736', nightBot: '#63344d', accent: '#ffe478' },
+    { name: 'IOWA', prop: 'star', dayTop: '#6e91c7', dayBot: '#f7eed9', nightTop: '#1e2b42', nightBot: '#536166', accent: '#ffe478' },
+    { name: 'DELAWARE', prop: 'lighthouse', dayTop: '#61a4f2', dayBot: '#e3f7fc', nightTop: '#132c4d', nightBot: '#35618a', accent: '#ffe478' },
+    { name: 'MISSISSIPPI', prop: 'palms', dayTop: '#5e90b0', dayBot: '#f5fbf5', nightTop: '#192b42', nightBot: '#366587', accent: '#ffe478' },
+    { name: 'INDIANA', prop: 'star', dayTop: '#638ec2', dayBot: '#e8edea', nightTop: '#1a2947', nightBot: '#44664c', accent: '#ff8da1' },
+    { name: 'PENNSYLVANIA', prop: 'bridge', dayTop: '#527358', dayBot: '#ebe8e0', nightTop: '#162623', nightBot: '#37574b', accent: '#ffe478' },
+    { name: 'SOUTH DAKOTA', prop: 'mesa', dayTop: '#6285b8', dayBot: '#f2d3c9', nightTop: '#1e243d', nightBot: '#664854', accent: '#ffe478' },
+    { name: 'NEBRASKA', prop: 'star', dayTop: '#619170', dayBot: '#f7ecba', nightTop: '#1b2e36', nightBot: '#416158', accent: '#ffe478' },
+    { name: 'WEST VIRGINIA', prop: 'peaks', dayTop: '#45708f', dayBot: '#c7d1b6', nightTop: '#142533', nightBot: '#33594a', accent: '#ffe478' },
+    { name: 'NORTH DAKOTA', prop: 'aurora', dayTop: '#658f43', dayBot: '#f4f7c6', nightTop: '#192b24', nightBot: '#3d6638', accent: '#ffe478' }
+  ];
+
   // Storage keys
   HB.STORAGE = {
     BEST: 'happy_bird_best_v1',
@@ -352,7 +404,6 @@ body {
 (function (global) {
   'use strict';
 
-  // Compact crisp 5x7 uppercase + digit + symbol pixel font
   const GLYPHS_5X7 = {
     '0': ['01110', '10001', '10011', '10101', '11001', '10001', '01110'],
     '1': ['00100', '01100', '00100', '00100', '00100', '00100', '01110'],
@@ -403,118 +454,17 @@ body {
     ' ': ['00000', '00000', '00000', '00000', '00000', '00000', '00000']
   };
 
-  // Chunky iconic Flappy Bird-style score digits (7x9) with crisp proportions
   const BIG_DIGITS = {
-    '0': [
-      '0011100',
-      '0111110',
-      '1100011',
-      '1100011',
-      '1100011',
-      '1100011',
-      '1100011',
-      '0111110',
-      '0011100'
-    ],
-    '1': [
-      '0011100',
-      '0111100',
-      '0001100',
-      '0001100',
-      '0001100',
-      '0001100',
-      '0001100',
-      '0001100',
-      '0001100'
-    ],
-    '2': [
-      '0111110',
-      '1100011',
-      '0000011',
-      '0000110',
-      '0011100',
-      '0110000',
-      '1100000',
-      '1111111',
-      '1111111'
-    ],
-    '3': [
-      '0111110',
-      '1100011',
-      '0000011',
-      '0011110',
-      '0011110',
-      '0000011',
-      '0000011',
-      '1100011',
-      '0111110'
-    ],
-    '4': [
-      '0000110',
-      '0001110',
-      '0011110',
-      '0110110',
-      '1100110',
-      '1111111',
-      '1111111',
-      '0000110',
-      '0000110'
-    ],
-    '5': [
-      '1111111',
-      '1111111',
-      '1100000',
-      '1111110',
-      '0000011',
-      '0000011',
-      '0000011',
-      '1100011',
-      '0111110'
-    ],
-    '6': [
-      '0011110',
-      '0110000',
-      '1100000',
-      '1111110',
-      '1100011',
-      '1100011',
-      '1100011',
-      '1100011',
-      '0111110'
-    ],
-    '7': [
-      '1111111',
-      '1111111',
-      '0000011',
-      '0000110',
-      '0001100',
-      '0011000',
-      '0011000',
-      '0011000',
-      '0011000'
-    ],
-    '8': [
-      '0111110',
-      '1100011',
-      '1100011',
-      '0111110',
-      '1100011',
-      '1100011',
-      '1100011',
-      '1100011',
-      '0111110'
-    ],
-    '9': [
-      '0111110',
-      '1100011',
-      '1100011',
-      '1100011',
-      '0111111',
-      '0000011',
-      '0000011',
-      '0001100',
-      '0111000'
-    ]
+    '0': ['0011100', '0111110', '1100011', '1100011', '1100011', '1100011', '1100011', '0111110', '0011100'],
+    '1': ['0011100', '0111100', '0001100', '0001100', '0001100', '0001100', '0001100', '0001100', '0001100'],
+    '2': ['0111110', '1100011', '0000011', '0000110', '0011100', '0110000', '1100000', '1111111', '1111111'],
+    '3': ['0111110', '1100011', '0000011', '0011110', '0011110', '0000011', '0000011', '1100011', '0111110'],
+    '4': ['0000110', '0001110', '0011110', '0110110', '1100110', '1111111', '1111111', '0000110', '0000110'],
+    '5': ['1111111', '1111111', '1100000', '1111110', '0000011', '0000011', '0000011', '1100011', '0111110'],
+    '6': ['0011110', '0110000', '1100000', '1111110', '1100011', '1100011', '1100011', '1100011', '0111110'],
+    '7': ['1111111', '1111111', '0000011', '0000110', '0001100', '0011000', '0011000', '0011000', '0011000'],
+    '8': ['0111110', '1100011', '1100011', '0111110', '1100011', '1100011', '1100011', '1100011', '0111110'],
+    '9': ['0111110', '1100011', '1100011', '1100011', '0111111', '0000011', '0000011', '0001100', '0111000']
   };
 
   function measureText(text, scale, spacing) {
@@ -614,8 +564,12 @@ body {
     const align = options.align || 'center';
     const gap = 1 * scale;
 
-    // Compute tight width (1 is narrower just like original Flappy Bird!)
     let totalW = 0;
+    for (let i = 0; i < str.length; i++) {
+      totalW += (str[i] === '1' ? 5 : 7) * scale;
+      if (i < str.length - 1) w += gap;
+    }
+    totalW = 0;
     for (let i = 0; i < str.length; i++) {
       totalW += (str[i] === '1' ? 5 : 7) * scale;
       if (i < str.length - 1) totalW += gap;
@@ -650,7 +604,6 @@ body {
     if (shadow) {
       drawPass(0, o + 2, shadow);
     }
-    // Thick rounded pixel outline
     const offsets = [
       [-o, 0], [o, 0], [0, -o], [0, o],
       [-o, -o], [o, -o], [-o, o], [o, o]
@@ -686,7 +639,6 @@ body {
       this.masterGain = null;
       this.musicGain = null;
 
-      // Charming, gentle "Jingle Bells" music-box melody (MIDI note, beats)
       this.melody = [
         [76, 1], [76, 1], [76, 2],
         [76, 1], [76, 1], [76, 2],
@@ -768,11 +720,10 @@ body {
         return;
       }
       const [midi, beats] = this.melody[this.noteIndex % this.melody.length];
-      const beatMs = 250; // Cozy crisp 120 BPM-feeling music box (quarter = 250ms feels light & bouncy)
+      const beatMs = 250;
       const durSec = (beats * beatMs) / 1000;
 
       const now = this.ctx.currentTime;
-      // Celesta / music-box bell tone
       const osc = this.ctx.createOscillator();
       const harm = this.ctx.createOscillator();
       const gain = this.ctx.createGain();
@@ -800,7 +751,6 @@ body {
       osc.stop(now + Math.max(0.25, durSec * 1.2));
       harm.stop(now + Math.max(0.25, durSec * 1.2));
 
-      // Gentle soft bass chime every 4 notes
       if (this.noteIndex % 4 === 0) {
         const bMidi = this.bassMap[this.stepCount % this.bassMap.length];
         this.stepCount++;
@@ -821,14 +771,12 @@ body {
       this.musicTimer = setTimeout(() => this.scheduleNextNote(), beats * beatMs);
     }
 
-    // Iconic airy flap swoosh + delicate sleigh-bell hint
     playFlap() {
       if (!this.sfxEnabled) return;
       this.init();
       if (!this.ctx) return;
       const now = this.ctx.currentTime;
 
-      // Pitch-rising wing whoosh (classic Flappy Bird feel!)
       const osc = this.ctx.createOscillator();
       const gain = this.ctx.createGain();
       osc.type = 'triangle';
@@ -842,7 +790,6 @@ body {
       osc.start(now);
       osc.stop(now + 0.12);
 
-      // Tiny sparkling sleigh-bell shimmer
       const bell = this.ctx.createOscillator();
       const bGain = this.ctx.createGain();
       bell.type = 'sine';
@@ -856,7 +803,6 @@ body {
       bell.stop(now + 0.1);
     }
 
-    // Classic bright two-note point chime (festive crystal bell!)
     playScore() {
       if (!this.sfxEnabled) return;
       this.init();
@@ -864,8 +810,8 @@ body {
       const now = this.ctx.currentTime;
 
       const notes = [
-        { freq: 987.77, t: 0, d: 0.09, v: 0.2 },     // B5
-        { freq: 1318.51, t: 0.075, d: 0.26, v: 0.24 } // E6
+        { freq: 987.77, t: 0, d: 0.09, v: 0.2 },
+        { freq: 1318.51, t: 0.075, d: 0.26, v: 0.24 }
       ];
       for (let i = 0; i < notes.length; i++) {
         const n = notes[i];
@@ -896,14 +842,12 @@ body {
       }
     }
 
-    // Punchy classic hit thwack + brief bell clatter
     playHit() {
       if (!this.sfxEnabled) return;
       this.init();
       if (!this.ctx) return;
       const now = this.ctx.currentTime;
 
-      // Low impact thud
       const osc = this.ctx.createOscillator();
       const gain = this.ctx.createGain();
       osc.type = 'square';
@@ -916,7 +860,6 @@ body {
       osc.start(now);
       osc.stop(now + 0.16);
 
-      // Crisp noise burst
       const bufferSize = Math.floor(this.ctx.sampleRate * 0.09);
       const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
       const data = buffer.getChannelData(0);
@@ -937,7 +880,6 @@ body {
       noise.start(now);
     }
 
-    // Classic falling whistle when knocked out mid-air
     playDie() {
       if (!this.sfxEnabled) return;
       this.init();
@@ -966,7 +908,6 @@ body {
       osc.stop(now + 0.38);
     }
 
-    // Joyful celesta arpeggio for new high score / medal
     playFanfare() {
       if (!this.sfxEnabled) return;
       this.init();
@@ -989,7 +930,6 @@ body {
       }
     }
 
-    // Crisp button click
     playClick() {
       if (!this.sfxEnabled) return;
       this.init();
@@ -1251,6 +1191,129 @@ body {
 
     pxRect(ctx, 0, HB.GROUND_Y - 8, HB.WIDTH, 10, isNight ? '#6e8eab' : '#e6f5ff');
     pxRect(ctx, 0, HB.GROUND_Y - 5, HB.WIDTH, 6, isNight ? '#a3bfd6' : '#ffffff');
+
+    return canvas;
+  }
+
+  function createStateBackdrop(stateObj, mode) {
+    const { canvas, ctx } = makeCanvas(HB.WIDTH, HB.HEIGHT);
+    const isNight = mode === 'night';
+
+    const sky = ctx.createLinearGradient(0, 0, 0, HB.GROUND_Y);
+    sky.addColorStop(0, isNight ? stateObj.nightTop : stateObj.dayTop);
+    sky.addColorStop(1, isNight ? stateObj.nightBot : stateObj.dayBot);
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, HB.WIDTH, HB.GROUND_Y);
+
+    // Cute soft stars/sun/moon
+    if (isNight) {
+      ctx.fillStyle = '#fff4c2';
+      ctx.beginPath();
+      ctx.arc(236, 70, 12, 0, Math.PI * 2);
+      ctx.fill();
+      for (let i = 0; i < 16; i++) {
+        const sx = (i * 47 + 17) % (HB.WIDTH - 12) + 6;
+        const sy = (i * 29 + 18) % 150;
+        pxRect(ctx, sx, sy, i % 3 === 0 ? 2 : 1, i % 3 === 0 ? 2 : 1, '#fffbe0');
+      }
+    } else {
+      ctx.fillStyle = 'rgba(255,250,220,0.45)';
+      ctx.beginPath();
+      ctx.arc(234, 76, 18, 0, Math.PI * 2);
+      ctx.fill();
+      buildCloud(ctx, 22, 112, 68, 22, '#ffffff', '#dcecf7');
+      buildCloud(ctx, 165, 134, 76, 24, '#ffffff', '#dcecf7');
+    }
+
+    // Distant cute ridge
+    const ridgeCol = isNight ? '#192b45' : '#b8d7e8';
+    for (let x = 0; x < HB.WIDTH; x++) {
+      const h = Math.sin(x * 0.025 + stateObj.name.length) * 18 + 64;
+      const yTop = Math.round(HB.GROUND_Y - h);
+      pxRect(ctx, x, yTop, 1, HB.GROUND_Y - yTop, ridgeCol);
+    }
+
+    // Cute state landmark accents
+    const baseY = HB.GROUND_Y - 12;
+    const propCol = isNight ? '#243c5c' : '#4a8572';
+    const acc = stateObj.accent || '#ffe478';
+
+    if (stateObj.prop === 'peaks') {
+      for (let p = 0; p < 3; p++) {
+        const cx = 48 + p * 92;
+        const ph = 52 + (p % 2) * 18;
+        for (let r = 0; r < ph; r++) {
+          const rw = Math.max(2, Math.round((r / ph) * 86));
+          pxRect(ctx, cx - rw / 2, baseY - ph + r, rw, 1, propCol);
+          if (r < 12) pxRect(ctx, cx - Math.min(rw / 2, 10), baseY - ph + r, Math.min(rw, 20), 1, '#ffffff');
+        }
+      }
+    } else if (stateObj.prop === 'palms') {
+      for (let i = 0; i < 3; i++) {
+        const tx = 44 + i * 98;
+        pxRect(ctx, tx, baseY - 46, 5, 46, '#6e472b');
+        pxRect(ctx, tx - 14, baseY - 50, 33, 6, '#2e9e6b');
+        pxRect(ctx, tx - 8, baseY - 56, 21, 5, '#47c288');
+      }
+    } else if (stateObj.prop === 'skyline') {
+      const bxs = [18, 52, 92, 134, 178, 224];
+      const bhs = [58, 86, 68, 98, 74, 62];
+      for (let i = 0; i < bxs.length; i++) {
+        pxRect(ctx, bxs[i], baseY - bhs[i], 30, bhs[i], propCol);
+        for (let wy = baseY - bhs[i] + 6; wy < baseY - 8; wy += 9) {
+          for (let wx = bxs[i] + 5; wx < bxs[i] + 24; wx += 7) {
+            pxRect(ctx, wx, wy, 3, 4, acc);
+          }
+        }
+      }
+    } else if (stateObj.prop === 'cactus') {
+      for (let i = 0; i < 3; i++) {
+        const cx = 56 + i * 88;
+        pxRect(ctx, cx, baseY - 42, 7, 42, '#3d9970');
+        pxRect(ctx, cx - 8, baseY - 28, 8, 5, '#3d9970');
+        pxRect(ctx, cx - 8, baseY - 38, 5, 13, '#3d9970');
+        pxRect(ctx, cx + 7, baseY - 22, 8, 5, '#3d9970');
+        pxRect(ctx, cx + 10, baseY - 34, 5, 15, '#3d9970');
+      }
+    } else if (stateObj.prop === 'aurora') {
+      for (let x = 0; x < HB.WIDTH; x += 2) {
+        const y = 96 + Math.sin(x * 0.03) * 16;
+        pxRect(ctx, x, y, 2, 18, 'rgba(104, 240, 200, 0.25)');
+      }
+      buildPineTree(ctx, 56, baseY, 44, 26, '#235c52', '#173d37', '#eef9ff', null);
+      buildPineTree(ctx, 224, baseY, 48, 28, '#235c52', '#173d37', '#eef9ff', null);
+    } else if (stateObj.prop === 'bridge') {
+      pxRect(ctx, 0, baseY - 28, HB.WIDTH, 5, acc);
+      pxRect(ctx, 64, baseY - 64, 8, 64, acc);
+      pxRect(ctx, 212, baseY - 64, 8, 64, acc);
+    } else if (stateObj.prop === 'lighthouse') {
+      const lx = 216;
+      pxRect(ctx, lx, baseY - 58, 16, 58, '#f5f8fa');
+      pxRect(ctx, lx, baseY - 44, 16, 10, '#d92638');
+      pxRect(ctx, lx + 2, baseY - 68, 12, 10, acc);
+    } else if (stateObj.prop === 'arch') {
+      ctx.strokeStyle = acc;
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.arc(HB.WIDTH / 2, baseY, 68, Math.PI, 0);
+      ctx.stroke();
+    } else if (stateObj.prop === 'mesa') {
+      pxRect(ctx, 32, baseY - 44, 84, 44, '#b8644d');
+      pxRect(ctx, 168, baseY - 34, 86, 34, '#a35440');
+    } else if (stateObj.prop === 'star') {
+      const cx = HB.WIDTH / 2;
+      const cy = 192;
+      pxRect(ctx, cx - 3, cy - 16, 6, 32, acc);
+      pxRect(ctx, cx - 16, cy - 3, 32, 6, acc);
+      pxRect(ctx, cx - 9, cy - 9, 18, 18, acc);
+    } else {
+      buildPineTree(ctx, 48, baseY, 44, 26, '#2b7a59', '#1b543c', '#f2fbff', null);
+      buildPineTree(ctx, 144, baseY, 52, 30, '#2b7a59', '#1b543c', '#f2fbff', null);
+      buildPineTree(ctx, 240, baseY, 42, 26, '#2b7a59', '#1b543c', '#f2fbff', null);
+    }
+
+    // Festive snow strip above ground
+    pxRect(ctx, 0, HB.GROUND_Y - 7, HB.WIDTH, 8, isNight ? '#9dbad4' : '#ffffff');
 
     return canvas;
   }
@@ -1721,6 +1784,7 @@ body {
     constructor() {
       this.bgDay = createBackground('day');
       this.bgNight = createBackground('night');
+      this.stateCache = {};
       this.ground = createGroundTile();
       this.pipeTop = createPipeSprite(true);
       this.pipeBottom = createPipeSprite(false);
@@ -1743,6 +1807,16 @@ body {
       this.drawIconButton = drawIconButton;
       this.drawTapHint = drawTapHint;
       this.drawScoreCard = drawScoreCard;
+    }
+
+    getStateBackground(stateIndex, mode) {
+      const list = HB.STATES_50_NON_ALPHA;
+      const idx = ((stateIndex % list.length) + list.length) % list.length;
+      const key = `${idx}_${mode}`;
+      if (!this.stateCache[key]) {
+        this.stateCache[key] = createStateBackdrop(list[idx], mode);
+      }
+      return this.stateCache[key];
     }
   }
 
@@ -1823,6 +1897,9 @@ body {
   let fanfarePlayed = false;
   let scorePopTimer = 0;
   let activePressBtn = null;
+  let stateBannerTimer = 0;
+  let stateBannerName = '';
+  let lastStateStage = 0;
 
   const snowflakes = [];
   const sparkles = [];
@@ -1956,6 +2033,8 @@ body {
     state = HB.STATE.TITLE;
     pipes = [];
     score = 0;
+    lastStateStage = 0;
+    stateBannerTimer = 0;
     bird.x = Math.round(HB.WIDTH / 2);
     bird.y = HB.BIRD_TITLE_Y;
     bird.vy = 0;
@@ -1971,6 +2050,8 @@ body {
     if (musicOn) Sound.startMusic();
     state = HB.STATE.READY;
     score = 0;
+    lastStateStage = 0;
+    stateBannerTimer = 0;
     isNewBest = false;
     fanfarePlayed = false;
     scoreCountDisplay = 0;
@@ -2121,6 +2202,10 @@ body {
       scorePopTimer = Math.max(0, scorePopTimer - dt);
     }
 
+    if (stateBannerTimer > 0 && state !== HB.STATE.PAUSED) {
+      stateBannerTimer = Math.max(0, stateBannerTimer - dt);
+    }
+
     if (dieSoundTimer >= 0) {
       dieSoundTimer -= dt;
       if (dieSoundTimer < 0) {
@@ -2232,6 +2317,15 @@ body {
           scorePopTimer = 0.18;
           Sound.playScore();
           spawnScoreSparkle(bird.x + 8, bird.y - 10);
+
+          const stage = Math.floor(score / 25);
+          if (stage > 0 && stage !== lastStateStage) {
+            lastStateStage = stage;
+            const st = HB.STATES_50_NON_ALPHA[(stage - 1) % HB.STATES_50_NON_ALPHA.length];
+            stateBannerName = st.name;
+            stateBannerTimer = 2.4;
+            spawnScoreSparkle(HB.WIDTH / 2, 112);
+          }
         }
 
         if (p.x + HB.PIPE_WIDTH < -12) {
@@ -2370,10 +2464,16 @@ body {
       ctx.translate(dx, dy);
     }
 
-    const bg = theme === 'day' ? Sprites.bgDay : Sprites.bgNight;
+    const stage = state === HB.STATE.TITLE || state === HB.STATE.READY ? 0 : Math.floor(score / 25);
+    let bg;
+    if (stage > 0) {
+      bg = Sprites.getStateBackground(stage - 1, theme);
+    } else {
+      bg = theme === 'day' ? Sprites.bgDay : Sprites.bgNight;
+    }
     ctx.drawImage(bg, 0, 0);
 
-    if (theme === 'night') {
+    if (stage === 0 && theme === 'night') {
       for (let i = 0; i < twinkleStars.length; i++) {
         const [sx, sy, ph] = twinkleStars[i];
         const a = 0.25 + 0.75 * Math.pow(0.5 + 0.5 * Math.sin(worldTime * 3.0 + ph), 2);
@@ -2420,6 +2520,29 @@ body {
       ctx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
     }
     ctx.globalAlpha = 1;
+
+    if (stateBannerTimer > 0 && state !== HB.STATE.TITLE && state !== HB.STATE.READY) {
+      const alpha = Math.min(1, stateBannerTimer / 0.5);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      const bw = 196;
+      const bh = 22;
+      const bx = Math.round((HB.WIDTH - bw) / 2);
+      const by = 104;
+      ctx.fillStyle = 'rgba(20, 32, 48, 0.88)';
+      ctx.fillRect(bx, by, bw, bh);
+      ctx.fillStyle = '#ffe478';
+      ctx.fillRect(bx, by, bw, 2);
+      ctx.fillRect(bx, by + bh - 2, bw, 2);
+      Font.drawText(ctx, stateBannerName, HB.WIDTH / 2, by + 7, {
+        scale: 2,
+        align: 'center',
+        fill: '#ffffff',
+        outline: '#241612',
+        outlineSize: 1
+      });
+      ctx.restore();
+    }
 
     if (state === HB.STATE.TITLE) {
       drawTitleLogo();
@@ -2806,4 +2929,5 @@ body {
   </script>
 </body>
 </html>
-```[cite: 2]
+
+```
