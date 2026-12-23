@@ -1035,7 +1035,6 @@ body {
   }
 
   function buildCloud(ctx, x, y, w, h, topCol, shadeCol) {
-    // Classic bumpy pixel cloud silhouette
     const r = Math.floor(h / 2);
     pxRect(ctx, x + 4, y + r, w - 8, r, shadeCol);
     pxRect(ctx, x, y + r + 2, w, r - 4, shadeCol);
@@ -1043,7 +1042,6 @@ body {
     pxRect(ctx, x + Math.floor(w * 0.28), y, Math.floor(w * 0.38), h - 4, topCol);
     pxRect(ctx, x + Math.floor(w * 0.56), y + r - 8, Math.floor(w * 0.34), 12, topCol);
     pxRect(ctx, x + 2, y + r, w - 4, r - 4, topCol);
-    // Flat snowy base
     pxRect(ctx, x + 2, y + h - 5, w - 4, 3, shadeCol);
   }
 
@@ -1059,17 +1057,14 @@ body {
         const y = tierBaseY - row;
         const x = Math.round(cx - rw / 2);
         pxRect(ctx, x, y, rw, 1, treeCol);
-        // Right side shade
         pxRect(ctx, Math.round(cx + rw * 0.1), y, Math.max(1, Math.floor(rw * 0.4)), 1, darkCol);
       }
-      // Snow cap dusting along tier bottom tips
       pxRect(ctx, Math.round(cx - tierW / 2), tierBaseY - 1, 3, 2, snowCol);
       pxRect(ctx, Math.round(cx + tierW / 2 - 3), tierBaseY - 1, 3, 2, snowCol);
       if (t === tiers - 1) {
         pxRect(ctx, cx - 1, tierBaseY - tierH, 3, 3, snowCol);
       }
     }
-    // Optional tiny fairy lights
     if (lightCols && lightCols.length) {
       for (let i = 0; i < lightCols.length; i++) {
         const ox = (i % 2 === 0 ? -1 : 1) * (2 + (i * 2) % Math.max(3, Math.floor(w * 0.28)));
@@ -1080,16 +1075,13 @@ body {
   }
 
   function buildHouse(ctx, x, baseY, w, h, wallCol, shadeCol, roofCol, snowCol, winCol, hasSteeple) {
-    // Wall
     pxRect(ctx, x, baseY - h, w, h, wallCol);
     pxRect(ctx, x + Math.floor(w * 0.65), baseY - h, Math.ceil(w * 0.35), h, shadeCol);
 
-    // Chimney
     const chX = x + 3;
     pxRect(ctx, chX, baseY - h - 10, 5, 8, shadeCol);
     pxRect(ctx, chX - 1, baseY - h - 11, 7, 2, snowCol);
 
-    // Sloped roof
     const roofH = Math.floor(w * 0.42);
     for (let r = 0; r < roofH; r++) {
       const rw = w + 4 - Math.floor((r / roofH) * (w + 2));
@@ -1099,10 +1091,8 @@ body {
         pxRect(ctx, rx, baseY - h - r, rw, 1, snowCol);
       }
     }
-    // Snow overhang lip
     pxRect(ctx, x - 2, baseY - h - 1, w + 4, 2, snowCol);
 
-    // Steeple on tallest house
     if (hasSteeple) {
       const sx = Math.round(x + w / 2 - 4);
       pxRect(ctx, sx, baseY - h - roofH - 12, 8, 12, wallCol);
@@ -1110,12 +1100,10 @@ body {
         const rw = Math.max(1, 10 - r);
         pxRect(ctx, Math.round(x + w / 2 - rw / 2), baseY - h - roofH - 12 - r, rw, 1, roofCol);
       }
-      // Glowing tiny golden star atop steeple
       pxRect(ctx, Math.round(x + w / 2 - 1), baseY - h - roofH - 24, 2, 3, '#ffe478');
       pxRect(ctx, Math.round(x + w / 2 - 2), baseY - h - roofH - 23, 4, 1, '#ffe478');
     }
 
-    // Warm glowing windows
     const winW = 4;
     const winH = 5;
     const cols = Math.max(1, Math.floor((w - 6) / 7));
@@ -1136,7 +1124,6 @@ body {
     const { canvas, ctx } = makeCanvas(HB.WIDTH, HB.HEIGHT);
     const isNight = mode === 'night';
 
-    // Crisp multi-band sky gradient
     const sky = ctx.createLinearGradient(0, 0, 0, HB.GROUND_Y);
     if (isNight) {
       sky.addColorStop(0, '#0a162b');
@@ -1147,13 +1134,12 @@ body {
       sky.addColorStop(0, '#4a9cd1');
       sky.addColorStop(0.48, '#77bfe6');
       sky.addColorStop(0.82, '#b9e3f5');
-      sky.addColorStop(1, '#fde8de'); // Cozy rosy winter horizon glow!
+      sky.addColorStop(1, '#fde8de');
     }
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, HB.WIDTH, HB.GROUND_Y);
 
     if (isNight) {
-      // Subtle northern lights aurora ribbon (pixel bands)
       const auroraColors = [
         'rgba(82, 232, 180, 0.08)',
         'rgba(82, 232, 180, 0.14)',
@@ -1167,7 +1153,6 @@ body {
         pxRect(ctx, x, baseY - 18, 2, 10, auroraColors[2]);
       }
 
-      // Crescent moon with soft halo
       ctx.fillStyle = 'rgba(255, 244, 194, 0.12)';
       ctx.beginPath();
       ctx.arc(232, 74, 28, 0, Math.PI * 2);
@@ -1185,7 +1170,6 @@ body {
       ctx.arc(238, 70, 11, 0, Math.PI * 2);
       ctx.fill();
 
-      // Static crisp stars (animated twinkle overlay is drawn in game.js)
       const stars = [
         [20, 28], [54, 46], [82, 22], [116, 62], [148, 30], [178, 54],
         [202, 24], [268, 42], [254, 108], [36, 98], [94, 112], [134, 96],
@@ -1196,7 +1180,6 @@ body {
         pxRect(ctx, sx, sy, i % 3 === 0 ? 2 : 1, i % 3 === 0 ? 2 : 1, i % 2 === 0 ? '#ffffff' : '#cfe8ff');
       }
     } else {
-      // Soft bright winter sun glow on upper right
       ctx.fillStyle = 'rgba(255, 248, 220, 0.24)';
       ctx.beginPath();
       ctx.arc(230, 82, 34, 0, Math.PI * 2);
@@ -1210,14 +1193,12 @@ body {
       ctx.arc(230, 82, 13, 0, Math.PI * 2);
       ctx.fill();
 
-      // Classic puffy pixel clouds along lower-mid sky (just like original Flappy Bird!)
       buildCloud(ctx, -10, 266, 76, 28, '#f8fcff', '#d6eaf5');
       buildCloud(ctx, 56, 248, 92, 34, '#ffffff', '#dcecf7');
       buildCloud(ctx, 140, 262, 82, 28, '#f8fcff', '#d4e8f5');
       buildCloud(ctx, 214, 244, 96, 36, '#ffffff', '#dcecf7');
     }
 
-    // Distant snowy alpine hills
     for (let x = 0; x < HB.WIDTH; x++) {
       const h1 = Math.sin(x * 0.021 + 0.6) * 20 + Math.sin(x * 0.048) * 9 + 72;
       const yTop = Math.round(HB.GROUND_Y - h1);
@@ -1225,7 +1206,6 @@ body {
       pxRect(ctx, x, yTop, 1, 5, isNight ? '#345878' : '#f2f9ff');
     }
 
-    // Cozy village roofline band (echoes the classic Flappy Bird city skyline!)
     const villageBase = HB.GROUND_Y - 14;
     const wall = isNight ? '#1f2e47' : '#d8e4ec';
     const shade = isNight ? '#141f33' : '#b2c5d4';
@@ -1248,7 +1228,6 @@ body {
       buildHouse(ctx, h.x, villageBase, h.w, h.h, wall, shade, roof, snow, win, h.steeple);
     }
 
-    // Mid-foreground snowy pine silhouettes with subtle warm Christmas lights
     const treeMain = isNight ? '#174238' : '#2f7a59';
     const treeDark = isNight ? '#0e2b25' : '#1f5940';
     const treeSnow = isNight ? '#a7c6dc' : '#f4fbff';
@@ -1270,30 +1249,23 @@ body {
       buildPineTree(ctx, t.x, HB.GROUND_Y - 2, t.h, t.w, treeMain, treeDark, treeSnow, t.l);
     }
 
-    // Soft snow bank lining the very base behind the ground strip
     pxRect(ctx, 0, HB.GROUND_Y - 8, HB.WIDTH, 10, isNight ? '#6e8eab' : '#e6f5ff');
     pxRect(ctx, 0, HB.GROUND_Y - 5, HB.WIDTH, 6, isNight ? '#a3bfd6' : '#ffffff');
 
     return canvas;
   }
 
-  // Exact repeating 24px-wide ground strip (y = 400..512)
   function createGroundTile() {
     const W = HB.GROUND_TILE_W;
     const H = HB.GROUND_HEIGHT;
     const { canvas, ctx } = makeCanvas(W, H);
 
-    // Rich cozy gingerbread-cocoa earth body
     pxRect(ctx, 0, 0, W, H, '#6e452e');
     pxRect(ctx, 0, 18, W, H - 18, '#7a4d34');
-
-    // Top dark crisp border
     pxRect(ctx, 0, 0, W, 2, '#281814');
 
-    // Fluffy fresh snow lip (y = 2..10)
     pxRect(ctx, 0, 2, W, 7, '#ffffff');
     pxRect(ctx, 0, 7, W, 3, '#d4e8f7');
-    // Subtle scalloped snowbumps seamlessly tiling across 24px
     const bumps = [
       [0, 5], [1, 6], [2, 6], [3, 5],
       [7, 4], [8, 5], [9, 6], [10, 6], [11, 5], [12, 4],
@@ -1305,8 +1277,6 @@ body {
       pxRect(ctx, bx, 8, 1, bh - 3, '#ffffff');
     }
 
-    // Iconic diagonal festive stripe bar (echoes classic Flappy Bird green chevron!)
-    // Peppermint pine-green & frost-mint diagonal stripes
     const barY = 13;
     const barH = 12;
     pxRect(ctx, 0, barY - 1, W, 1, '#1a3624');
@@ -1317,15 +1287,13 @@ body {
         if (stripe < 5) {
           pxRect(ctx, x, barY + y, 1, 1, '#44b876');
         } else if (stripe === 5) {
-          pxRect(ctx, x, barY + y, 1, 1, '#e8fcef'); // Crisp frosty highlight
+          pxRect(ctx, x, barY + y, 1, 1, '#e8fcef');
         }
       }
     }
-    // Red berry ribbon accent line directly below stripe bar
     pxRect(ctx, 0, barY + barH, W, 2, '#b81d2c');
     pxRect(ctx, 0, barY + barH + 2, W, 2, '#4a2a1d');
 
-    // Earth texture pebbles & subtle frosting dots (seamlessly tiled!)
     const specks = [
       [3, 38, '#5e3824'], [4, 38, '#8d5d41'],
       [14, 48, '#5e3824'], [15, 49, '#5e3824'],
@@ -1338,7 +1306,6 @@ body {
       pxRect(ctx, specks[i][0], specks[i][1], 2, 2, specks[i][2]);
     }
 
-    // Deep subtle bottom vignette gradient
     const g = ctx.createLinearGradient(0, 34, 0, H);
     g.addColorStop(0, 'rgba(35, 16, 12, 0)');
     g.addColorStop(1, 'rgba(22, 10, 8, 0.35)');
@@ -1348,33 +1315,30 @@ body {
     return canvas;
   }
 
-  // Festive Peppermint Candy-Cane Pipes (52px wide exact original geometry!)
   function createPipeSprite(isTop) {
-    const W = HB.PIPE_WIDTH; // 52
+    const W = HB.PIPE_WIDTH;
     const H = 340;
-    const capH = HB.PIPE_CAP_H; // 26
+    const capH = HB.PIPE_CAP_H;
     const { canvas, ctx } = makeCanvas(W, H);
     const outline = '#2c1115';
 
-    // Helper: draw candy-cane striped column with authentic cylindrical lighting
     function drawCandyStrip(xStart, yStart, width, height, stripeShift) {
       for (let y = 0; y < height; y++) {
         for (let x = 0; x < width; x++) {
           const band = ((x + y + stripeShift) % 24 + 24) % 24;
           const isRed = band < 12;
           let col;
-          // Cylindrical shading zones across pipe width (classic Flappy Bird specular!)
           const rel = x / width;
           if (rel < 0.08) {
             col = isRed ? '#ff6b75' : '#ffffff';
           } else if (rel < 0.24) {
-            col = isRed ? '#f03e4b' : '#fffdf7'; // Specular highlight stripe
+            col = isRed ? '#f03e4b' : '#fffdf7';
           } else if (rel < 0.62) {
-            col = isRed ? '#d42031' : '#f4ebe1'; // Main body
+            col = isRed ? '#d42031' : '#f4ebe1';
           } else if (rel < 0.84) {
-            col = isRed ? '#a81423' : '#dccab8'; // Mid shadow
+            col = isRed ? '#a81423' : '#dccab8';
           } else {
-            col = isRed ? '#7c0d19' : '#bda693'; // Deep right shadow
+            col = isRed ? '#7c0d19' : '#bda693';
           }
           ctx.fillStyle = col;
           ctx.fillRect(xStart + x, yStart + y, 1, 1);
@@ -1382,32 +1346,25 @@ body {
       }
     }
 
-    // Shaft geometry (48px centered inside 52px)
     const shaftX = 2;
     const shaftW = 48;
     const shaftY = isTop ? 0 : capH;
     const shaftH = H - capH;
 
-    // Shaft dark outline + peppermint stripes
     pxRect(ctx, shaftX, shaftY, shaftW, shaftH, outline);
     drawCandyStrip(shaftX + 2, shaftY, shaftW - 4, shaftH, isTop ? 6 : 0);
 
-    // Subtle crisp inner highlight line along left shaft edge
     ctx.fillStyle = 'rgba(255,255,255,0.28)';
     ctx.fillRect(shaftX + 5, shaftY, 3, shaftH);
 
-    // Beveled Cap (52x26 exact!)
     const capY = isTop ? H - capH : 0;
     pxRect(ctx, 0, capY, W, capH, outline);
     drawCandyStrip(2, capY + 2, W - 4, capH - 4, isTop ? 10 : 4);
     ctx.fillStyle = 'rgba(255,255,255,0.34)';
     ctx.fillRect(5, capY + 2, 4, capH - 4);
 
-    // Top/bottom inner lip bevel
     if (isTop) {
-      // Soft dark underside shadow above hanging cap
       pxRect(ctx, shaftX + 2, capY - 2, shaftW - 4, 2, 'rgba(0,0,0,0.28)');
-      // Frosty snow rim + crisp icicles hanging from upper pipe lip
       pxRect(ctx, 2, capY + capH - 5, W - 4, 3, '#eef8ff');
       const icicles = [
         [6, 3], [14, 5], [22, 3], [31, 4], [40, 3], [45, 4]
@@ -1419,9 +1376,7 @@ body {
         pxRect(ctx, ix, capY + capH + ih - 2, 1, 1, '#9ad0f0');
       }
     } else {
-      // Soft cast shadow beneath bottom cap
       pxRect(ctx, shaftX + 2, capY + capH, shaftW - 4, 3, 'rgba(0,0,0,0.3)');
-      // Fluffy draped snow cap along top of lower pipe lip
       pxRect(ctx, 2, capY + 2, W - 4, 4, '#ffffff');
       pxRect(ctx, 2, capY + 5, W - 4, 2, '#d2e8f7');
       const drips = [
@@ -1438,16 +1393,12 @@ body {
       }
     }
 
-    // Small festive holly berry sprig centered on the cap!
     const hx = Math.floor(W / 2);
     const hy = capY + (isTop ? 12 : 15);
-    // Left holly leaf
     pxRect(ctx, hx - 7, hy - 1, 5, 3, '#11542f');
     pxRect(ctx, hx - 6, hy - 1, 4, 2, '#228b4f');
-    // Right holly leaf
     pxRect(ctx, hx + 2, hy - 1, 5, 3, '#11542f');
     pxRect(ctx, hx + 2, hy - 1, 4, 2, '#228b4f');
-    // Three bright berries
     pxRect(ctx, hx - 2, hy - 2, 2, 2, '#ff3040');
     pxRect(ctx, hx + 0, hy - 2, 2, 2, '#ff3040');
     pxRect(ctx, hx - 1, hy + 0, 2, 2, '#d41727');
@@ -1456,27 +1407,22 @@ body {
     return canvas;
   }
 
-  // Handcrafted Christmas Bird Sprite (drawn onto 52x44 canvas, body centered at cx=26, cy=25)
   function createBirdFrame(skin, wingState) {
     const W = 52;
     const H = 44;
     const { canvas, ctx } = makeCanvas(W, H);
-    const ox = 9; // offset so classic 34x24 body sits cleanly inside with room for hat & scarf
+    const ox = 9;
     const oy = 13;
     const outline = '#231815';
 
-    // Trailing festive scarf tails (left behind bird!)
     const scarfY = oy + 14;
     const scarfShift = wingState === 0 ? -1 : wingState === 2 ? 1 : 0;
     pxRect(ctx, ox - 7, scarfY + scarfShift, 9, 5, outline);
     pxRect(ctx, ox - 6, scarfY + 1 + scarfShift, 7, 3, skin.scarfMain);
     pxRect(ctx, ox - 4, scarfY + 1 + scarfShift, 2, 3, skin.scarfStripe);
-    // Tiny dangling scarf notch
     pxRect(ctx, ox - 8, scarfY + 2 + scarfShift, 2, 3, outline);
     pxRect(ctx, ox - 7, scarfY + 3 + scarfShift, 1, 1, skin.scarfStripe);
 
-    // Classic plump Flappy Bird oval silhouette (34x24)
-    // Outer outline
     pxRect(ctx, ox + 10, oy + 0, 12, 2, outline);
     pxRect(ctx, ox + 6, oy + 2, 20, 2, outline);
     pxRect(ctx, ox + 4, oy + 4, 24, 2, outline);
@@ -1485,61 +1431,47 @@ body {
     pxRect(ctx, ox + 6, oy + 20, 20, 2, outline);
     pxRect(ctx, ox + 10, oy + 22, 12, 2, outline);
 
-    // Main body fill
     pxRect(ctx, ox + 10, oy + 2, 12, 20, skin.bodyMain);
     pxRect(ctx, ox + 6, oy + 4, 20, 16, skin.bodyMain);
     pxRect(ctx, ox + 4, oy + 6, 24, 12, skin.bodyMain);
 
-    // Top warm highlight band
     pxRect(ctx, ox + 10, oy + 2, 12, 3, skin.bodyLight);
     pxRect(ctx, ox + 7, oy + 4, 14, 3, skin.bodyLight);
     pxRect(ctx, ox + 6, oy + 6, 10, 2, skin.bodyLight);
 
-    // Shaded lower back & curve
     pxRect(ctx, ox + 6, oy + 16, 20, 4, skin.bodyShade);
     pxRect(ctx, ox + 10, oy + 19, 12, 3, skin.bodyShade);
 
-    // Soft bright cream chest belly
     pxRect(ctx, ox + 18, oy + 14, 9, 4, skin.belly);
     pxRect(ctx, ox + 16, oy + 17, 10, 3, skin.belly);
 
-    // Adorable rosy Christmas cheek blush
     pxRect(ctx, ox + 18, oy + 13, 4, 2, skin.cheek);
 
-    // Cozy neck scarf wrap
     pxRect(ctx, ox + 6, oy + 14, 14, 4, outline);
     pxRect(ctx, ox + 7, oy + 15, 12, 2, skin.scarfMain);
     pxRect(ctx, ox + 10, oy + 15, 2, 2, skin.scarfStripe);
     pxRect(ctx, ox + 15, oy + 15, 2, 2, skin.scarfStripe);
 
-    // Big expressive classic Flappy Bird eye!
     pxRect(ctx, ox + 18, oy + 3, 9, 10, outline);
     pxRect(ctx, ox + 17, oy + 4, 11, 8, outline);
     pxRect(ctx, ox + 19, oy + 4, 7, 8, '#ffffff');
     pxRect(ctx, ox + 18, oy + 5, 9, 6, '#ffffff');
-    // Subtle lower eye shadow
     pxRect(ctx, ox + 19, oy + 10, 7, 1, '#dce7f0');
-    // Pupil + crisp catchlight
     pxRect(ctx, ox + 23, oy + 6, 2, 4, outline);
     pxRect(ctx, ox + 23, oy + 6, 1, 1, '#ffffff');
 
-    // Classic chunky split orange beak
     pxRect(ctx, ox + 22, oy + 12, 11, 4, outline);
     pxRect(ctx, ox + 24, oy + 13, 8, 2, skin.beakTop);
-    pxRect(ctx, ox + 25, oy + 13, 5, 1, '#ffc478'); // specular
+    pxRect(ctx, ox + 25, oy + 13, 5, 1, '#ffc478');
     pxRect(ctx, ox + 22, oy + 16, 10, 4, outline);
     pxRect(ctx, ox + 24, oy + 17, 7, 2, skin.beakBot);
 
-    // Animated Wing (3 classic states: 0=up, 1=mid, 2=down)
     let wy = oy + 10;
     let wh = 7;
     if (wingState === 0) {
       wy = oy + 5;
       wh = 7;
-    } else if (wingState === 1) {
-      wy = oy + 9;
-      wh = 7;
-    } else {
+    } else if (wingState === 2) {
       wy = oy + 13;
       wh = 7;
     }
@@ -1550,15 +1482,12 @@ body {
     pxRect(ctx, ox + 3, wy + 1, 8, 2, skin.wingLight);
     pxRect(ctx, ox + 3, wy + wh - 2, 9, 1, skin.wingShade);
 
-    // Decorative Santa / Elf Hat (strictly above body, NEVER affects hitbox!)
     const hy = oy - 2;
-    // White fluffy brim
     pxRect(ctx, ox + 6, hy + 1, 18, 5, outline);
     pxRect(ctx, ox + 5, hy + 2, 20, 3, outline);
     pxRect(ctx, ox + 7, hy + 2, 16, 3, skin.hatTrim);
     pxRect(ctx, ox + 8, hy + 4, 14, 1, '#d9e6f0');
 
-    // Hat cone draping backward to the left
     pxRect(ctx, ox + 7, hy - 3, 14, 5, outline);
     pxRect(ctx, ox + 8, hy - 2, 12, 3, skin.hatMain);
     pxRect(ctx, ox + 13, hy - 2, 7, 3, skin.hatShade);
@@ -1573,7 +1502,6 @@ body {
     pxRect(ctx, ox + 1, hy - 7, 6, 4, outline);
     pxRect(ctx, ox + 2, hy - 6, 4, 2, skin.hatShade);
 
-    // Fluffy bobbing pom-pom!
     const pomShift = wingState === 0 ? -1 : wingState === 2 ? 1 : 0;
     pxRect(ctx, ox - 2, hy - 6 + pomShift, 6, 6, outline);
     pxRect(ctx, ox - 1, hy - 5 + pomShift, 4, 4, '#ffffff');
@@ -1582,7 +1510,6 @@ body {
     return canvas;
   }
 
-  // Festive ornate circular medals (44x44)
   function createMedal(id) {
     const S = 44;
     const { canvas, ctx } = makeCanvas(S, S);
@@ -1597,13 +1524,11 @@ body {
     };
     const p = palettes[id] || palettes.bronze;
 
-    // Outer dark crisp ring
     ctx.fillStyle = '#241612';
     ctx.beginPath();
     ctx.arc(cx, cy, 20, 0, Math.PI * 2);
     ctx.fill();
 
-    // Rim bezel
     ctx.fillStyle = p.dark;
     ctx.beginPath();
     ctx.arc(cx, cy, 18, 0, Math.PI * 2);
@@ -1614,18 +1539,15 @@ body {
     ctx.arc(cx - 1, cy - 1, 17, 0, Math.PI * 2);
     ctx.fill();
 
-    // Inner coin face
     ctx.fillStyle = p.mid;
     ctx.beginPath();
     ctx.arc(cx, cy, 13, 0, Math.PI * 2);
     ctx.fill();
 
-    // Top-left diagonal shine
     ctx.fillStyle = p.hi;
     ctx.fillRect(cx - 9, cy - 9, 4, 4);
     ctx.fillRect(cx - 6, cy - 11, 3, 2);
 
-    // Inner emblem (snowflake / candy star)
     ctx.fillStyle = p.icon;
     ctx.fillRect(cx - 1, cy - 8, 2, 16);
     ctx.fillRect(cx - 8, cy - 1, 16, 2);
@@ -1634,18 +1556,15 @@ body {
     ctx.fillRect(cx - 5, cy + 3, 2, 2);
     ctx.fillRect(cx + 3, cy + 3, 2, 2);
 
-    // Bright center sparkle
     ctx.fillStyle = p.hi;
     ctx.fillRect(cx - 2, cy - 2, 4, 4);
 
-    // Tiny holly/bow ribbon hint at very top
     pxRect(ctx, cx - 4, 1, 8, 4, '#d92638');
     pxRect(ctx, cx - 1, 1, 2, 4, '#ffdf70');
 
     return canvas;
   }
 
-  // Draw crisp beveled pixel Christmas arcade button
   function drawButton(ctx, rect, label, opts) {
     const o = opts || {};
     const pressed = !!o.pressed;
@@ -1655,22 +1574,15 @@ body {
     const textCol = o.textCol || '#ffffff';
     const yOff = pressed ? 2 : 0;
 
-    // Drop shadow
     if (!pressed) {
       pxRect(ctx, rect.x, rect.y + 3, rect.w, rect.h, 'rgba(0,0,0,0.38)');
     }
-    // Outer outline
     pxRect(ctx, rect.x, rect.y + yOff, rect.w, rect.h, '#241612');
-    // Outer snow-cream trim
     pxRect(ctx, rect.x + 2, rect.y + 2 + yOff, rect.w - 4, rect.h - 4, '#f8f5ef');
-    // Inner face
     pxRect(ctx, rect.x + 4, rect.y + 4 + yOff, rect.w - 8, rect.h - 8, fill);
-    // Top specular bevel
     pxRect(ctx, rect.x + 4, rect.y + 4 + yOff, rect.w - 8, 4, light);
-    // Bottom deep bevel
     pxRect(ctx, rect.x + 4, rect.y + rect.h - 8 + yOff, rect.w - 8, 4, dark);
 
-    // Subtle festive snow corners
     pxRect(ctx, rect.x + 2, rect.y + 2 + yOff, 5, 2, '#ffffff');
     pxRect(ctx, rect.x + rect.w - 7, rect.y + 2 + yOff, 5, 2, '#ffffff');
 
@@ -1684,7 +1596,6 @@ body {
     });
   }
 
-  // Compact top-bar pixel icon button
   function drawIconButton(ctx, rect, type, active, pressed) {
     const yOff = pressed ? 1 : 0;
     const bg = active === false ? '#5f697a' : '#24415e';
@@ -1717,7 +1628,6 @@ body {
         pxRect(ctx, cx + 5, cy + 2, 2, 2, '#ff6b75');
       }
     } else if (type === 'music') {
-      // Crisp double eighth-note icon
       pxRect(ctx, cx - 3, cy - 6, 8, 2, '#ffe478');
       pxRect(ctx, cx - 3, cy - 4, 2, 7, '#ffffff');
       pxRect(ctx, cx + 3, cy - 4, 2, 6, '#ffffff');
@@ -1730,20 +1640,17 @@ body {
         }
       }
     } else if (type === 'theme-day') {
-      // Crisp bright pixel sun
       pxRect(ctx, cx - 3, cy - 3, 6, 6, '#ffe066');
       pxRect(ctx, cx - 1, cy - 6, 2, 2, '#ffe066');
       pxRect(ctx, cx - 1, cy + 4, 2, 2, '#ffe066');
       pxRect(ctx, cx - 6, cy - 1, 2, 2, '#ffe066');
       pxRect(ctx, cx + 4, cy - 1, 2, 2, '#ffe066');
     } else if (type === 'theme-night') {
-      // Crescent moon
       pxRect(ctx, cx - 3, cy - 5, 6, 10, '#fff3b8');
       pxRect(ctx, cx - 5, cy - 3, 8, 6, '#fff3b8');
       pxRect(ctx, cx, cy - 4, 5, 7, bg);
       pxRect(ctx, cx + 4, cy - 5, 2, 2, '#ffffff');
     } else if (type === 'skin') {
-      // Little bird silhouette colored with current skin
       const sk = active || HB.SKINS[0];
       pxRect(ctx, cx - 5, cy - 2, 9, 6, sk.bodyMain);
       pxRect(ctx, cx - 4, cy - 3, 7, 2, sk.bodyLight);
@@ -1754,12 +1661,10 @@ body {
     }
   }
 
-  // Animated festive Tap / Click tutorial icon for READY screen
   function drawTapHint(ctx, cx, cy, t) {
     const pulse = Math.sin(t * 6.5);
     const pressDown = pulse > 0.25 ? 2 : 0;
 
-    // Expanding frost ring when tapping
     if (pulse > 0.15) {
       const r = 8 + (pulse - 0.15) * 14;
       ctx.strokeStyle = `rgba(255, 255, 255, ${Math.max(0, 0.85 - (pulse - 0.15) * 0.9)})`;
@@ -1769,17 +1674,15 @@ body {
       ctx.stroke();
     }
 
-    // Pixel mitten hand icon
     const hx = Math.round(cx - 7);
     const hy = Math.round(cy - 6 + pressDown);
     pxRect(ctx, hx + 4, hy - 8, 6, 12, '#241612');
     pxRect(ctx, hx + 5, hy - 7, 4, 10, '#fff5eb');
     pxRect(ctx, hx, hy + 2, 16, 14, '#241612');
-    pxRect(ctx, hx + 2, hy + 4, 12, 10, '#d92638'); // Cozy red Santa mitten!
+    pxRect(ctx, hx + 2, hy + 4, 12, 10, '#d92638');
     pxRect(ctx, hx + 1, hy + 13, 14, 5, '#241612');
-    pxRect(ctx, hx + 2, hy + 14, 12, 3, '#ffffff'); // Fluffy cuff
+    pxRect(ctx, hx + 2, hy + 14, 12, 3, '#ffffff');
 
-    // Small crisp "TAP" badge
     global.HBFont.drawText(ctx, 'TAP', cx, cy + 20, {
       scale: 2,
       align: 'center',
@@ -1789,21 +1692,14 @@ body {
     });
   }
 
-  // Festive wood & snow-capped Score Card panel (GAME OVER)
   function drawScoreCard(ctx, x, y, w, h) {
-    // Card shadow
     pxRect(ctx, x + 2, y + 4, w, h, 'rgba(0,0,0,0.4)');
-    // Outer dark border
     pxRect(ctx, x, y, w, h, '#2c1914');
-    // Warm golden outer trim
     pxRect(ctx, x + 2, y + 2, w - 4, h - 4, '#d9a441');
-    // Inner parchment-cream panel (authentic warm Flappy Bird card!)
     pxRect(ctx, x + 5, y + 5, w - 10, h - 10, '#f4e3b8');
-    // Inner subtle frame shadow
     pxRect(ctx, x + 5, y + 5, w - 10, 2, '#fff5d9');
     pxRect(ctx, x + 5, y + h - 8, w - 10, 3, '#d6bf8d');
 
-    // Snow draped cleanly over top corners of card with crisp soft shade
     pxRect(ctx, x + 2, y - 2, 36, 2, '#2c1914');
     pxRect(ctx, x + 3, y - 1, 34, 4, '#ffffff');
     pxRect(ctx, x + 6, y + 2, 16, 2, '#cfe5f5');
@@ -1813,7 +1709,6 @@ body {
     pxRect(ctx, x + w - 28, y + 2, 16, 2, '#cfe5f5');
     pxRect(ctx, x + w - 10, y + 2, 6, 1, '#cfe5f5');
 
-    // Tiny decorative holly cluster at top center
     const hx = x + Math.floor(w / 2);
     pxRect(ctx, hx - 9, y + 1, 6, 3, '#1f7a46');
     pxRect(ctx, hx + 3, y + 1, 6, 3, '#1f7a46');
@@ -1822,7 +1717,6 @@ body {
     pxRect(ctx, hx - 1, y + 2, 3, 3, '#b81a28');
   }
 
-  // Build & cache all sprites once
   class SpriteBank {
     constructor() {
       this.bgDay = createBackground('day');
@@ -1870,7 +1764,6 @@ body {
   const ctx = canvas.getContext('2d', { alpha: false });
   const srStatus = document.getElementById('sr-status');
 
-  // --- Safe LocalStorage helpers ---
   function readStorage(key, fallback) {
     try {
       const v = localStorage.getItem(key);
@@ -1888,12 +1781,11 @@ body {
     }
   }
 
-  // --- Game state ---
   let state = HB.STATE.TITLE;
   let score = 0;
   let bestScore = parseInt(readStorage(HB.STORAGE.BEST, '0'), 10) || 0;
   let isNewBest = false;
-  let theme = readStorage(HB.STORAGE.THEME, 'night'); // 'day' or 'night'
+  let theme = readStorage(HB.STORAGE.THEME, 'night');
   if (theme !== 'day' && theme !== 'night') theme = 'night';
   let skinIndex = parseInt(readStorage(HB.STORAGE.SKIN, '0'), 10) || 0;
   if (skinIndex < 0 || skinIndex >= HB.SKINS.length) skinIndex = 0;
@@ -1903,13 +1795,11 @@ body {
   Sound.setSfx(sfxOn);
   Sound.setMusic(musicOn);
 
-  // Sync page backdrop theme
   function applyBodyTheme() {
     document.body.classList.toggle('theme-day', theme === 'day');
   }
   applyBodyTheme();
 
-  // Bird entity
   const bird = {
     x: Math.round(HB.WIDTH / 2),
     y: HB.BIRD_TITLE_Y,
@@ -1919,7 +1809,6 @@ body {
     flapBoostTimer: 0
   };
 
-  // World scroll & timing
   let groundX = 0;
   let pipes = [];
   let pipeSpawnDist = 0;
@@ -1933,17 +1822,13 @@ body {
   let scoreCountDisplay = 0;
   let fanfarePlayed = false;
   let scorePopTimer = 0;
-
-  // UI pressed tracking
   let activePressBtn = null;
 
-  // Particles: falling snow, chimney smoke, flap/score sparkles
   const snowflakes = [];
   const sparkles = [];
   const smokes = [];
   let smokeSpawnTimer = 0;
 
-  // Seed ambient snowflakes
   for (let i = 0; i < 42; i++) {
     snowflakes.push({
       x: Math.random() * HB.WIDTH,
@@ -1956,18 +1841,15 @@ body {
     });
   }
 
-  // Night twinkle star coords
   const twinkleStars = [
     [20, 28, 0.4], [82, 22, 1.9], [148, 30, 3.1], [202, 24, 0.9],
     [116, 62, 2.4], [268, 42, 4.0], [36, 98, 1.2], [178, 54, 5.1]
   ];
 
-  // --- Accessibility announcer ---
   function announce(msg) {
     if (srStatus) srStatus.textContent = msg;
   }
 
-  // --- Responsive High-DPI Pixel Canvas Sizing ---
   let viewScale = 1;
 
   function resizeCanvas() {
@@ -1978,19 +1860,16 @@ body {
     const availW = isDesktopFramed ? ww - 24 : ww;
     const availH = isDesktopFramed ? wh - 48 : wh;
 
-    // Fit 288:512 exact aspect ratio cleanly inside viewport
     const scaleW = availW / HB.WIDTH;
     const scaleH = availH / HB.HEIGHT;
     viewScale = Math.min(scaleW, scaleH);
 
-    // On crisp large displays, allow smooth clean upscale while keeping logical 288x512 backing pixel buffer
     const displayW = Math.max(144, Math.floor(HB.WIDTH * viewScale));
     const displayH = Math.max(256, Math.floor(HB.HEIGHT * viewScale));
 
     canvas.style.width = `${displayW}px`;
     canvas.style.height = `${displayH}px`;
 
-    // Use exact integer DPR backing scale (min 2x for razor crisp pixel scaling on mobile/desktop!)
     const dpr = Math.min(3, Math.max(2, Math.round(window.devicePixelRatio || 2)));
     canvas.width = HB.WIDTH * dpr;
     canvas.height = HB.HEIGHT * dpr;
@@ -2002,7 +1881,6 @@ body {
   window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 80));
   resizeCanvas();
 
-  // Convert client pointer coords to logical 288x512 game coords
   function toLogicalCoords(clientX, clientY) {
     const rect = canvas.getBoundingClientRect();
     const x = ((clientX - rect.left) / rect.width) * HB.WIDTH;
@@ -2014,7 +1892,6 @@ body {
     return px >= r.x && px <= r.x + r.w && py >= r.y && py <= r.y + r.h;
   }
 
-  // --- Particle Spawners ---
   function spawnFlapPuff(x, y) {
     for (let i = 0; i < 6; i++) {
       sparkles.push({
@@ -2065,7 +1942,6 @@ body {
     }
   }
 
-  // --- Pipe spawning ---
   function spawnPipe(xPos) {
     const range = HB.PIPE_MAX_GAP_Y - HB.PIPE_MIN_GAP_Y;
     const gapTopY = Math.round(HB.PIPE_MIN_GAP_Y + Math.random() * range);
@@ -2076,7 +1952,6 @@ body {
     });
   }
 
-  // --- State transitions ---
   function goToTitle() {
     state = HB.STATE.TITLE;
     pipes = [];
@@ -2124,7 +1999,6 @@ body {
     }
     if (state !== HB.STATE.PLAYING) return;
 
-    // Exact original hard velocity override!
     bird.vy = HB.FLAP_VELOCITY;
     bird.flapBoostTimer = 0.22;
     Sound.playFlap();
@@ -2143,7 +2017,6 @@ body {
     spawnSnowCrashPuff(bird.x, hitGround ? HB.GROUND_Y - 2 : bird.y);
 
     if (!hitGround) {
-      // Classic short delay before falling whistle!
       dieSoundTimer = 0.16;
       bird.vy = Math.max(bird.vy, -75);
     } else {
@@ -2207,7 +2080,6 @@ body {
     if (sfxOn) Sound.playFlap();
   }
 
-  // --- Collision check (exact forgiving inset AABB) ---
   function checkCollisions() {
     const halfW = HB.HITBOX_W / 2;
     const halfH = HB.HITBOX_H / 2;
@@ -2216,13 +2088,11 @@ body {
     const bTop = bird.y - halfH;
     const bBot = bird.y + halfH;
 
-    // Ground collision
     if (bBot >= HB.GROUND_Y) {
       triggerDeath(true);
       return;
     }
 
-    // Pipe collisions
     for (let i = 0; i < pipes.length; i++) {
       const p = pipes[i];
       const pLeft = p.x;
@@ -2236,26 +2106,21 @@ body {
     }
   }
 
-  // --- Fixed-timestep simulation update ---
   function updateFixed(dt) {
     worldTime += dt;
 
-    // Flash decay
     if (flashAlpha > 0) {
       flashAlpha = Math.max(0, flashAlpha - dt * 5.2);
     }
 
-    // Micro camera shake decay
     if (shakeTime > 0) {
       shakeTime = Math.max(0, shakeTime - dt);
     }
 
-    // Score pop bounce decay
     if (scorePopTimer > 0) {
       scorePopTimer = Math.max(0, scorePopTimer - dt);
     }
 
-    // Delayed falling whistle SFX
     if (dieSoundTimer >= 0) {
       dieSoundTimer -= dt;
       if (dieSoundTimer < 0) {
@@ -2263,7 +2128,6 @@ body {
       }
     }
 
-    // Ambient falling snow updates in all non-paused states
     if (state !== HB.STATE.PAUSED) {
       const windExtra = (state === HB.STATE.PLAYING || state === HB.STATE.READY || state === HB.STATE.TITLE) ? -22 : 0;
       for (let i = 0; i < snowflakes.length; i++) {
@@ -2280,7 +2144,6 @@ body {
         }
       }
 
-      // Cozy village chimney smoke puffs
       smokeSpawnTimer -= dt;
       if (smokeSpawnTimer <= 0) {
         smokeSpawnTimer = 0.36;
@@ -2305,7 +2168,6 @@ body {
         if (s.life <= 0) smokes.splice(i, 1);
       }
 
-      // Sparkle particles
       for (let i = sparkles.length - 1; i >= 0; i--) {
         const p = sparkles[i];
         p.x += p.vx * dt;
@@ -2318,7 +2180,6 @@ body {
 
     if (state === HB.STATE.PAUSED) return;
 
-    // Ground scroll (stops on death/game over, exact 120 px/s otherwise!)
     if (state === HB.STATE.TITLE || state === HB.STATE.READY || state === HB.STATE.PLAYING) {
       groundX = (groundX - HB.SCROLL_SPEED * dt) % HB.GROUND_TILE_W;
     }
@@ -2338,18 +2199,15 @@ body {
     }
 
     if (state === HB.STATE.PLAYING) {
-      // Exact classic Flappy Bird vertical physics
       bird.vy += HB.GRAVITY * dt;
       if (bird.vy > HB.MAX_FALL_VEL) bird.vy = HB.MAX_FALL_VEL;
       bird.y += bird.vy * dt;
 
-      // Soft top ceiling clamp (prevents flying over pipes)
       if (bird.y < HB.CEILING_Y) {
         bird.y = HB.CEILING_Y;
         if (bird.vy < 0) bird.vy = 0;
       }
 
-      // Rotation curve
       if (bird.flapBoostTimer > 0) bird.flapBoostTimer -= dt;
       if (bird.vy < HB.ROT_FALL_THRESHOLD || bird.flapBoostTimer > 0) {
         bird.rot += (HB.ROT_UP - bird.rot) * Math.min(1, HB.ROT_UP_SPEED * dt);
@@ -2358,19 +2216,16 @@ body {
         bird.rot += (diveTarget - bird.rot) * Math.min(1, HB.ROT_DOWN_SPEED * dt);
       }
 
-      // Wing animation (flutters rapidly while rising/level, tucks when diving steeply!)
       if (bird.rot < 0.78) {
         bird.wingPhase += dt * (bird.vy < 0 ? 18 : 11);
       } else {
-        bird.wingPhase = 1; // mid-wing tucked in dive
+        bird.wingPhase = 1;
       }
 
-      // Scroll pipes left at exact 120 px/s
       for (let i = pipes.length - 1; i >= 0; i--) {
         const p = pipes[i];
         p.x -= HB.SCROLL_SPEED * dt;
 
-        // Exact score trigger passing pipe center
         if (!p.scored && p.x + HB.PIPE_WIDTH / 2 < bird.x) {
           p.scored = true;
           score++;
@@ -2384,7 +2239,6 @@ body {
         }
       }
 
-      // Spawn next pipe pair at exact horizontal spacing
       pipeSpawnDist += HB.SCROLL_SPEED * dt;
       if (pipeSpawnDist >= HB.PIPE_SPACING) {
         pipeSpawnDist -= HB.PIPE_SPACING;
@@ -2396,7 +2250,6 @@ body {
     }
 
     if (state === HB.STATE.DYING) {
-      // Bird tumbles straight down nose-first into the snowy ground
       const groundStopY = HB.GROUND_Y - HB.HITBOX_H / 2;
       if (bird.y < groundStopY) {
         bird.vy += HB.GRAVITY * 1.15 * dt;
@@ -2421,7 +2274,6 @@ body {
 
     if (state === HB.STATE.GAME_OVER) {
       gameOverTime += dt;
-      // Smooth animated score count-up on the card
       const countDelay = 0.32;
       if (gameOverTime > countDelay) {
         const countDur = Math.min(0.65, Math.max(0.22, score * 0.032));
@@ -2442,11 +2294,9 @@ body {
     return null;
   }
 
-  // --- Render helpers ---
   function drawBird() {
     const skin = HB.SKINS[skinIndex] || HB.SKINS[0];
     const frames = Sprites.birds[skin.id];
-    // Classic 4-step ping-pong cycle: up -> mid -> down -> mid
     const seq = [0, 1, 2, 1];
     const idx = state === HB.STATE.DYING || state === HB.STATE.GAME_OVER
       ? 1
@@ -2456,7 +2306,6 @@ body {
     ctx.save();
     ctx.translate(Math.round(bird.x), Math.round(bird.y));
     ctx.rotate(bird.rot);
-    // Body center inside 52x44 canvas is (26, 25)
     ctx.drawImage(sprite, -26, -25);
     ctx.restore();
   }
@@ -2466,7 +2315,6 @@ body {
     const cx = Math.floor(HB.WIDTH / 2);
     const y = 58 + bob;
 
-    // Festive subtle dark shadow ribbon glow
     Font.drawText(ctx, 'HAPPY', cx, y, {
       scale: 5,
       spacing: 1,
@@ -2490,13 +2338,11 @@ body {
       shadowOffset: 3
     });
 
-    // Snow caps resting atop the festive title text
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(cx - 68, y - 3, 18, 3);
     ctx.fillRect(cx - 24, y - 3, 16, 3);
     ctx.fillRect(cx + 34, y - 3, 18, 3);
 
-    // Subtle crisp subtitle pill
     const pillW = 148;
     const pillH = 16;
     const px = cx - Math.floor(pillW / 2);
@@ -2517,7 +2363,6 @@ body {
   function render() {
     ctx.save();
 
-    // Micro camera shake on impact
     if (shakeTime > 0) {
       const s = (shakeTime / 0.2) * shakeMag;
       const dx = Math.round((Math.random() - 0.5) * 2 * s);
@@ -2525,11 +2370,9 @@ body {
       ctx.translate(dx, dy);
     }
 
-    // 1. Sky + mountains + snowy village + pine forest
     const bg = theme === 'day' ? Sprites.bgDay : Sprites.bgNight;
     ctx.drawImage(bg, 0, 0);
 
-    // Animated star twinkles at night
     if (theme === 'night') {
       for (let i = 0; i < twinkleStars.length; i++) {
         const [sx, sy, ph] = twinkleStars[i];
@@ -2540,7 +2383,6 @@ body {
       }
     }
 
-    // Soft rising village chimney smoke
     for (let i = 0; i < smokes.length; i++) {
       const s = smokes[i];
       const a = Math.max(0, (s.life / s.maxLife) * (theme === 'night' ? 0.28 : 0.42));
@@ -2548,36 +2390,29 @@ body {
       ctx.fillRect(Math.round(s.x), Math.round(s.y), Math.round(s.r), Math.round(s.r));
     }
 
-    // 2. Candy-Cane Pipes
     const pipeH = Sprites.pipeTop.height;
     for (let i = 0; i < pipes.length; i++) {
       const p = pipes[i];
       const px = Math.round(p.x);
-      // Top pipe hangs down so its bottom edge aligns cleanly with gapTopY
       ctx.drawImage(Sprites.pipeTop, px, Math.round(p.gapTopY - pipeH));
-      // Bottom pipe rises from gapTopY + PIPE_GAP down to ground
       ctx.drawImage(Sprites.pipeBottom, px, Math.round(p.gapTopY + HB.PIPE_GAP));
     }
 
-    // 3. Ambient Falling Pixel Snowflakes (behind UI/foreground ground lip!)
     for (let i = 0; i < snowflakes.length; i++) {
       const f = snowflakes[i];
       ctx.fillStyle = `rgba(255, 255, 255, ${f.alpha.toFixed(2)})`;
       ctx.fillRect(Math.round(f.x), Math.round(f.y), f.size, f.size);
     }
 
-    // 4. Scrolling Snow & Gingerbread Ground Strip
     const gxStart = Math.floor(groundX);
     for (let x = gxStart; x < HB.WIDTH + HB.GROUND_TILE_W; x += HB.GROUND_TILE_W) {
       ctx.drawImage(Sprites.ground, x, HB.GROUND_Y);
     }
 
-    // 5. Bird (drawn after ground top so nose dive clips authentically into snow)
     if (state !== HB.STATE.TITLE) {
       drawBird();
     }
 
-    // 6. Sparkle & snow puff particles
     for (let i = 0; i < sparkles.length; i++) {
       const p = sparkles[i];
       ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
@@ -2586,12 +2421,10 @@ body {
     }
     ctx.globalAlpha = 1;
 
-    // --- State UI Overlays ---
     if (state === HB.STATE.TITLE) {
       drawTitleLogo();
       drawBird();
 
-      // Best score badge if > 0
       if (bestScore > 0) {
         Font.drawText(ctx, `BEST ${bestScore}`, HB.WIDTH / 2, 278, {
           scale: 2,
@@ -2602,7 +2435,6 @@ body {
         });
       }
 
-      // Main festive PLAY button
       Sprites.drawButton(ctx, HB.UI.TITLE_PLAY, 'PLAY', {
         fill: '#239456',
         light: '#4ad484',
@@ -2611,13 +2443,11 @@ body {
         pressed: activePressBtn === 'TITLE_PLAY'
       });
 
-      // Tiny skin label under bird switcher icon
       Sprites.drawIconButton(ctx, HB.UI.BTN_THEME, theme === 'day' ? 'theme-day' : 'theme-night', true, activePressBtn === 'BTN_THEME');
       Sprites.drawIconButton(ctx, HB.UI.BTN_SKIN, 'skin', HB.SKINS[skinIndex], activePressBtn === 'BTN_SKIN');
       Sprites.drawIconButton(ctx, HB.UI.BTN_MUSIC, 'music', musicOn, activePressBtn === 'BTN_MUSIC');
       Sprites.drawIconButton(ctx, HB.UI.BTN_SFX, 'sfx', sfxOn, activePressBtn === 'BTN_SFX');
 
-      // Subtle footer badge on snowy ground
       Font.drawText(ctx, 'EXACT CLASSIC PHYSICS', HB.WIDTH / 2, 464, {
         scale: 1,
         spacing: 1,
@@ -2627,7 +2457,6 @@ body {
     }
 
     if (state === HB.STATE.READY) {
-      // Score 0 at top just like original
       Font.drawBigNumber(ctx, score, HB.WIDTH / 2, 48, { scale: 3 });
 
       Font.drawText(ctx, 'GET READY!', HB.WIDTH / 2, 128, {
@@ -2649,7 +2478,6 @@ body {
     }
 
     if (state === HB.STATE.PLAYING) {
-      // Subtle pop bounce on score increment
       const popY = scorePopTimer > 0 ? -Math.round((scorePopTimer / 0.18) * 5) : 0;
       Font.drawBigNumber(ctx, score, HB.WIDTH / 2, 48 + popY, { scale: 3 });
 
@@ -2658,7 +2486,6 @@ body {
     }
 
     if (state === HB.STATE.PAUSED) {
-      // Current score faintly behind dim
       Font.drawBigNumber(ctx, score, HB.WIDTH / 2, 48, { scale: 3 });
       ctx.fillStyle = 'rgba(10, 20, 38, 0.56)';
       ctx.fillRect(0, 0, HB.WIDTH, HB.HEIGHT);
@@ -2693,7 +2520,6 @@ body {
     }
 
     if (state === HB.STATE.GAME_OVER) {
-      // Classic banner slide-in
       const bannerT = Math.min(1, gameOverTime / 0.28);
       const bannerEase = 1 - Math.pow(1 - bannerT, 3);
       const bannerY = Math.round(98 - (1 - bannerEase) * 26);
@@ -2710,7 +2536,6 @@ body {
         shadowOffset: 3
       });
 
-      // Score card slide-up from bottom (iconic Flappy Bird feel!)
       const cardT = Math.min(1, Math.max(0, (gameOverTime - 0.08) / 0.32));
       const cardEase = 1 - Math.pow(1 - cardT, 3);
       const cardTargetY = HB.UI.CARD.y;
@@ -2718,7 +2543,6 @@ body {
 
       Sprites.drawScoreCard(ctx, HB.UI.CARD.x, cardY, HB.UI.CARD.w, HB.UI.CARD.h);
 
-      // Medal section (left)
       Font.drawText(ctx, 'MEDAL', HB.UI.CARD.x + 48, cardY + 18, {
         scale: 2,
         align: 'center',
@@ -2738,7 +2562,6 @@ body {
       const earnedMedal = getMedal(scoreCountDisplay === score ? score : 0);
       if (earnedMedal && gameOverTime > 0.45) {
         ctx.drawImage(Sprites.medals[earnedMedal.id], slotX - 22, slotY - 22);
-        // Sparkling gleam cycling over earned medal
         const spark = Math.floor(worldTime * 4) % 4;
         const offsets = [[-12, -10], [10, -8], [-8, 12], [11, 9]];
         const [ox, oy] = offsets[spark];
@@ -2752,7 +2575,6 @@ body {
         });
       }
 
-      // Right side: SCORE & BEST
       const rx = HB.UI.CARD.x + HB.UI.CARD.w - 20;
       Font.drawText(ctx, 'SCORE', rx, cardY + 18, {
         scale: 2,
@@ -2780,7 +2602,6 @@ body {
         shadow: null
       });
 
-      // Crisp flashing NEW badge!
       if (isNewBest && gameOverTime > 0.35) {
         const bx = rx - 82;
         const by = cardY + 69;
@@ -2795,7 +2616,6 @@ body {
         });
       }
 
-      // PLAY again button appears cleanly once card lands
       if (gameOverTime >= 0.36) {
         Sprites.drawButton(ctx, HB.UI.OVER_PLAY, 'PLAY', {
           fill: '#239456',
@@ -2810,7 +2630,6 @@ body {
       }
     }
 
-    // Classic instant white hit flash on top of everything
     if (flashAlpha > 0) {
       ctx.fillStyle = `rgba(255, 255, 255, ${flashAlpha.toFixed(3)})`;
       ctx.fillRect(0, 0, HB.WIDTH, HB.HEIGHT);
@@ -2819,7 +2638,6 @@ body {
     ctx.restore();
   }
 
-  // --- Input Handling (Instant Mobile Touch + Desktop Pointer + Keyboard) ---
   function handleActionDown(clientX, clientY) {
     Sound.init();
     const { x, y } = toLogicalCoords(clientX, clientY);
@@ -2830,7 +2648,6 @@ body {
       if (pointInRect(x, y, HB.UI.BTN_THEME)) { activePressBtn = 'BTN_THEME'; toggleTheme(); return; }
       if (pointInRect(x, y, HB.UI.BTN_SKIN)) { activePressBtn = 'BTN_SKIN'; cycleSkin(); return; }
       if (pointInRect(x, y, HB.UI.TITLE_PLAY)) { activePressBtn = 'TITLE_PLAY'; Sound.playClick(); return; }
-      // Tapping bird on title screen cycles skin playfully!
       if (Math.hypot(x - bird.x, y - bird.y) < 28) {
         cycleSkin();
         return;
@@ -2903,14 +2720,12 @@ body {
     activePressBtn = null;
   });
 
-  // Prevent iOS double-tap zoom & scroll bounce during frantic flapping
   document.addEventListener('gesturestart', (e) => e.preventDefault());
 
-  // Desktop keyboard controls
   window.addEventListener('keydown', (e) => {
     if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
       e.preventDefault();
-      if (e.repeat) return; // exact single-tap flap!
+      if (e.repeat) return;
       Sound.init();
       if (state === HB.STATE.TITLE) {
         Sound.playClick();
@@ -2963,14 +2778,12 @@ body {
     }
   });
 
-  // Auto-pause cleanly when mobile app / tab goes into background
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && state === HB.STATE.PLAYING) {
       state = HB.STATE.PAUSED;
     }
   });
 
-  // --- Main Loop (Fixed 60 Hz Physics Accumulator) ---
   let lastTime = performance.now();
   let accumulator = 0;
 
@@ -2990,9 +2803,7 @@ body {
 
   requestAnimationFrame(loop);
 })(window);
-
-
-
   </script>
 </body>
 </html>
+```[cite: 2]
