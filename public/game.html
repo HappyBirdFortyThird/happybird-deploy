@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1859,6 +1860,13 @@ body {
   let stateBannerName = '';
   let lastStateStage = 0;
 
+  // Sliding-scale scroll speed based on current score (starts at exact HB.SCROLL_SPEED)
+  function getScrollSpeed() {
+    if (state !== HB.STATE.PLAYING) return HB.SCROLL_SPEED;
+    const bonus = Math.min(110, score * 1.4);
+    return HB.SCROLL_SPEED + bonus;
+  }
+
   const snowflakes = [];
   const sparkles = [];
   const smokes = [];
@@ -2210,8 +2218,10 @@ body {
 
     if (state === HB.STATE.PAUSED) return;
 
+    const currentScrollSpeed = getScrollSpeed();
+
     if (state === HB.STATE.TITLE || state === HB.STATE.READY || state === HB.STATE.PLAYING) {
-      groundX = (groundX - HB.SCROLL_SPEED * dt) % HB.GROUND_TILE_W;
+      groundX = (groundX - currentScrollSpeed * dt) % HB.GROUND_TILE_W;
     }
 
     if (state === HB.STATE.TITLE) {
@@ -2254,7 +2264,7 @@ body {
 
       for (let i = pipes.length - 1; i >= 0; i--) {
         const p = pipes[i];
-        p.x -= HB.SCROLL_SPEED * dt;
+        p.x -= currentScrollSpeed * dt;
 
         if (!p.scored && p.x + HB.PIPE_WIDTH / 2 < bird.x) {
           p.scored = true;
@@ -2276,7 +2286,7 @@ body {
         if (p.x + HB.PIPE_WIDTH < -12) pipes.splice(i, 1);
       }
 
-      pipeSpawnDist += HB.SCROLL_SPEED * dt;
+      pipeSpawnDist += currentScrollSpeed * dt;
       if (pipeSpawnDist >= HB.PIPE_SPACING) {
         pipeSpawnDist -= HB.PIPE_SPACING;
         spawnPipe(pipes.length ? pipes[pipes.length - 1].x + HB.PIPE_SPACING : HB.PIPE_FIRST_X);
@@ -2845,3 +2855,5 @@ body {
   </script>
 </body>
 </html>
+
+```
